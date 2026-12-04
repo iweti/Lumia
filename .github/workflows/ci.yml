@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: dentista
+          POSTGRES_USER: dentista
+          POSTGRES_PASSWORD: dentista_ci
+        ports: ["5544:5432"]
+        options: >-
+          --health-cmd "pg_isready -U dentista -d dentista"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://dentista:dentista_ci@127.0.0.1:5544/dentista
+      SESSION_SECRET: dentista-ci-session-secret-for-ephemeral-tests
+      TEST_ADMIN_EMAIL: admin@example.org
+      TEST_ADMIN_PASSWORD: dentista-ci-password
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run db:migrate && npm run db:migrate
+      - run: printf '%s\n' "$TEST_ADMIN_PASSWORD" | npm run admin:create -- "$TEST_ADMIN_EMAIL"
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

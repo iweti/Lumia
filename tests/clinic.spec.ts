@@ -29,9 +29,59 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Tratamentos", exact: true }),
   ).toBeVisible();
+  const social = page.locator("#social");
+  await expect(
+    social.getByRole("heading", {
+      name: "Conheça nossa rede social",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    social.getByRole("img", { name: "Logotipo da Lumia Odontologia" }),
+  ).toBeVisible();
+  await expect(
+    social.getByRole("link", { name: "Ir para o Instagram" }),
+  ).toHaveAttribute("href", "https://www.instagram.com/lumia_odonto/");
+  expect(
+    await social.evaluate((element) => element.nextElementSibling?.id),
+  ).toBe("localizacao");
+  const location = page.locator("#localizacao");
+  await expect(
+    location.getByRole("heading", { name: "Localização", exact: true }),
+  ).toBeVisible();
+  await expect(location.locator("iframe")).toHaveAttribute(
+    "src",
+    /maps\.google\.com\/maps\?q=/,
+  );
+  await expect(
+    location.getByText("Avenida Othon Luiz Silveira"),
+  ).toBeVisible();
+  await expect(location.getByText("Sala 4 / Interfone 1")).toBeVisible();
+  await expect(
+    location.getByText("Jardim Rosa de França, Guarulhos - SP"),
+  ).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     390,
   );
+
+  const header = page.locator(".public-header");
+  await expect(header).toHaveCSS("position", "sticky");
+  await expect(header).not.toHaveClass(/is-scrolled/);
+  await page.evaluate(() => window.scrollTo(0, 1));
+  await expect(header).toHaveClass(/is-scrolled/);
+  await page.evaluate(() => {
+    const stickyHeader = document.querySelector<HTMLElement>(".public-header");
+    const hero = document.querySelector<HTMLElement>(".hero");
+    if (!stickyHeader || !hero) throw new Error("Missing header or hero.");
+    const heroBottom = hero.getBoundingClientRect().bottom + window.scrollY;
+    window.scrollTo(
+      0,
+      heroBottom - stickyHeader.getBoundingClientRect().height + 1,
+    );
+  });
+  await expect(header).toHaveClass(/is-scrolled/);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(header).not.toHaveClass(/is-scrolled/);
 });
 
 test("agenda and mutations require a valid session; logout revokes it", async ({

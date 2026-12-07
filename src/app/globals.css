@@ -1,12 +1,13 @@
 :root {
-  --black: #0b0b0b;
-  --rose: #d89a9b;
-  --blush: #e8d9d3;
-  --paper: #f9f6f3;
-  --ink: #25201e;
-  --muted: #66554e;
-  --line: #dfd2ca;
-  --white: #fffdfb;
+  --black: #120f0f;
+  --rose: #d9a09a;
+  --blush: #f0d8d3;
+  --paper: #fcf6f3;
+  --ink: #302827;
+  --muted: #705c57;
+  --line: #e2c9c2;
+  --white: #fffaf8;
+  --copper: #9b6254;
 }
 
 * {
@@ -62,7 +63,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #a45150;
+  outline: 2px solid var(--copper);
   outline-offset: 4px;
 }
 .skip {
@@ -94,6 +95,16 @@ summary:focus-visible {
 .admin-header {
   background: var(--black);
   color: var(--paper);
+}
+.public-header {
+  position: sticky;
+  z-index: 3;
+  top: 0;
+  border-bottom: 0.5px solid transparent;
+  transition: border-color 180ms ease;
+}
+.public-header.is-scrolled {
+  border-bottom-color: var(--rose);
 }
 .brand {
   display: inline-flex;
@@ -137,7 +148,6 @@ summary:focus-visible {
 .hero {
   background: var(--black);
   color: var(--paper);
-  border-top: 1px solid #2e2422;
 }
 .hero-grid {
   display: grid;
@@ -153,10 +163,10 @@ summary:focus-visible {
   letter-spacing: -0.065em;
 }
 .hero h1 span {
-  color: #e2a99f;
+  color: var(--rose);
 }
 .hero-copy p {
-  color: #e6d8d2;
+  color: #e6d5d0;
   max-width: 33ch;
   margin-block: 1.4rem 2rem;
   font-size: 1.15rem;
@@ -172,7 +182,7 @@ summary:focus-visible {
   min-height: 410px;
   aspect-ratio: 1.18;
   isolation: isolate;
-  border: 1px solid #774e41;
+  border: 1px solid var(--copper);
 }
 .hero-photo img {
   object-fit: cover;
@@ -183,7 +193,7 @@ summary:focus-visible {
   right: 0;
   z-index: 1;
   padding: 0.32rem 0.7rem;
-  background: #0b0b0bd9;
+  background: #120f0fd9;
   color: white;
   font-size: 0.72rem;
 }
@@ -214,18 +224,18 @@ summary:focus-visible {
   width: fit-content;
 }
 .button.rose {
-  background: var(--rose);
-  color: var(--black);
+  background: #e3b2aa;
+  color: #302321;
 }
 .button.rose:hover {
-  background: #edb9b5;
+  background: #ebc2bb;
 }
 .button.dark {
   background: var(--black);
   color: var(--paper);
 }
 .button.dark:hover {
-  background: #3c2727;
+  background: #4a3b3a;
 }
 .button.outline {
   background: transparent;
@@ -236,14 +246,15 @@ summary:focus-visible {
   background: #87685c22;
 }
 .button.danger {
-  color: #822b30;
-  background: #f5e3e2;
+  color: #733b3b;
+  background: #f5e3e0;
 }
 .button.danger:hover {
-  background: #edd2d1;
+  background: #edd2ce;
 }
 .services {
   padding-block: 4.2rem;
+  scroll-margin-top: 90px;
 }
 .service-grid {
   display: grid;
@@ -257,7 +268,7 @@ summary:focus-visible {
   border: 1px solid var(--line);
 }
 .service-card svg {
-  color: #985751;
+  color: var(--copper);
 }
 .service-card h3 {
   margin-block: 0.7rem 0.55rem;
@@ -270,10 +281,162 @@ summary:focus-visible {
 .agenda-title p {
   color: var(--muted);
 }
+.location {
+  padding-block: 4.2rem;
+  background: var(--blush);
+  border-block: 1px solid #e6c6bf;
+  scroll-margin-top: 90px;
+}
+.location-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 1.2rem;
+  margin-top: 1.8rem;
+}
+.location-map {
+  align-self: stretch;
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 320px;
+  border: 1px solid #c99a90;
+  background: var(--paper);
+}
+.location-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 1.8rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.location-info h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  font-size: 1.4rem;
+}
+.location-info h3 svg {
+  flex: 0 0 auto;
+  color: var(--copper);
+}
+.location-info > p,
+.location-address dd {
+  color: var(--muted);
+}
+.location-address {
+  display: grid;
+  margin-top: 1.3rem;
+}
+.location-address > div {
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--line);
+}
+.location-address dt {
+  color: var(--ink);
+  font:
+    600 0.78rem/1.35 "Montserrat",
+    sans-serif;
+}
+.location-address dd {
+  font-size: 0.92rem;
+}
+.location-map-link {
+  margin-top: 1rem;
+  color: var(--copper);
+}
+.social {
+  padding-block: 4.2rem;
+  background: var(--paper);
+}
+.social-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: center;
+}
+.social-eyebrow {
+  margin-bottom: 0.7rem;
+  color: var(--copper);
+  font:
+    700 0.75rem/1.4 "Montserrat",
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.social-copy > p:not(.social-eyebrow) {
+  max-width: 44ch;
+  margin-top: 0.85rem;
+  color: var(--muted);
+}
+.button.instagram {
+  margin-top: 1.4rem;
+  background: var(--copper);
+  color: var(--white);
+}
+.button.instagram:hover {
+  background: #7f4e45;
+}
+.social-card {
+  padding: clamp(1.5rem, 3vw, 2.4rem);
+  border: 1px solid #e6c6bf;
+  background: linear-gradient(145deg, var(--blush), var(--white) 78%);
+}
+.social-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+.social-profile-image {
+  width: 84px;
+  height: 84px;
+  flex: 0 0 auto;
+  border: 1px solid #e6c6bf;
+  border-radius: 8px;
+  background: var(--white);
+  object-fit: cover;
+}
+.social-card-heading div {
+  display: grid;
+  gap: 0.2rem;
+}
+.social-card-heading strong {
+  color: var(--ink);
+}
+.social-card-heading div span {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.social-card > p {
+  margin-top: 1.2rem;
+  color: var(--muted);
+}
+.social-topics {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 1.2rem;
+}
+.social-topics > div {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.68rem 0.8rem;
+  border: 1px solid var(--line);
+  background: #fffaf8b8;
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+.social-topics svg {
+  flex: 0 0 auto;
+  color: var(--copper);
+}
 .contact {
   padding-block: 3.5rem;
-  background: var(--blush);
-  border-block: 1px solid #d9c3bc;
+  background: var(--black);
+  color: var(--paper);
+  border-block: 1px solid #594441;
+  scroll-margin-top: 90px;
 }
 .contact-row {
   display: flex;
@@ -283,6 +446,7 @@ summary:focus-visible {
 }
 .contact p {
   margin-top: 0.7rem;
+  color: #e6d5d0;
 }
 .public-footer a {
   font-size: 0.9rem;
@@ -298,7 +462,7 @@ summary:focus-visible {
   justify-content: center;
   align-items: center;
   padding: 3rem;
-  background: radial-gradient(ellipse at center, #301b1a, var(--black) 75%);
+  background: radial-gradient(ellipse at center, #63443f, var(--black) 75%);
   color: #efdfda;
 }
 .login-brand > span {
@@ -352,7 +516,7 @@ summary:focus-visible {
   min-width: 0;
   min-height: 44px;
   padding: 0.55rem 0.63rem;
-  border: 1px solid #cdbab0;
+  border: 1px solid #d3b8b0;
   border-radius: 4px;
   background: var(--white);
   color: var(--ink);
@@ -375,14 +539,14 @@ summary:focus-visible {
   border-radius: 4px;
 }
 .alert.error {
-  background: #f9e3e3;
-  color: #75232c;
-  border-color: #e0a5a9;
+  background: #f8e4e1;
+  color: #733b3b;
+  border-color: #dca9a2;
 }
 .alert.success {
-  background: #edf3ec;
-  color: #244a2d;
-  border-color: #bacfb5;
+  background: #f2dfda;
+  color: #633d36;
+  border-color: #d8b2a9;
 }
 .agenda {
   padding-block: 2.6rem 4rem;
@@ -455,15 +619,15 @@ summary:focus-visible {
   align-self: start;
   padding: 0.22rem 0.55rem;
   border-radius: 1rem;
-  background: #ecf2e9;
-  color: #35523a;
+  background: #f2dfda;
+  color: #633d36;
   font:
     600 0.72rem/1.4 "Montserrat",
     sans-serif;
 }
 .tag.cancelled {
-  background: #eee5e0;
-  color: #725146;
+  background: #eee5e2;
+  color: #72564e;
 }
 .entry-actions {
   margin-top: 0.7rem;
@@ -471,7 +635,7 @@ summary:focus-visible {
 .entry-actions summary {
   width: fit-content;
   cursor: pointer;
-  color: #804544;
+  color: var(--copper);
   font-weight: 600;
 }
 .entry-actions form {
@@ -506,6 +670,12 @@ summary:focus-visible {
   .service-grid {
     grid-template-columns: 1fr;
   }
+  .location-grid {
+    grid-template-columns: 1fr;
+  }
+  .social-grid {
+    grid-template-columns: 1fr;
+  }
   .services {
     padding-block: 2.8rem;
   }
@@ -524,7 +694,7 @@ summary:focus-visible {
     margin-bottom: 1.6rem;
   }
   .login-mobile-brand .brand strong {
-    color: #854749;
+    color: var(--copper);
   }
   .login-content {
     min-height: 100svh;
@@ -555,6 +725,24 @@ summary:focus-visible {
   .public-header nav {
     gap: 0.72rem;
     font-size: 0.72rem;
+  }
+  .services,
+  .location,
+  .social,
+  .contact {
+    scroll-margin-top: 75px;
+  }
+  .social {
+    padding-block: 2.8rem;
+  }
+  .location {
+    padding-block: 2.8rem;
+  }
+  .location-map {
+    min-height: 230px;
+  }
+  .location-info {
+    padding: 1.05rem;
   }
   .public-footer a {
     font-size: 0.75rem;

@@ -41,7 +41,7 @@ Crie um projeto Neon dedicado ao Dentista com as branches `production` e `dev`, 
 | `dev`  | Preview    | `dev`        |
 | `main` | Production | `production` |
 
-**Na Vercel**, configure `DATABASE_URL` com a URL pooled da branch Neon em cada ambiente. Configure `SESSION_SECRET` diferente para cada ambiente e `CLINIC_WHATSAPP` com país, DDD e número, só dígitos. Quando o número não está configurado, o portfólio informa que o canal será divulgado. `APP_ORIGIN` é opcional na Vercel. Em produção, defina a origem HTTPS canônica, sem barra final. Para previews com URLs variáveis, use a origem da implantação detectada pelo servidor.
+**Na Vercel**, configure `DATABASE_URL` com a URL pooled da branch Neon em cada ambiente. Configure `SESSION_SECRET` diferente para cada ambiente e, se necessário, substitua `CLINIC_WHATSAPP` pelo número comercial com país e DDD, só dígitos. Sem essa variável, o portfólio usa o número informado pela clínica: `5511957555142`. `APP_ORIGIN` é opcional na Vercel. Em produção, defina a origem HTTPS canônica, sem barra final. Para previews com URLs variáveis, use a origem da implantação detectada pelo servidor.
 
 **No GitHub**, crie os environments `preview` e `production`. Em cada um, configure `DATABASE_URL_DIRECT` com a conexão direta Neon da branch esperada, `VERCEL_TOKEN` como secret autorizado para o deploy e `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` como variáveis (o workflow também aceita esses dois IDs como secrets). Use os valores `orgId` e `projectId` do arquivo local `.vercel/project.json`, obtido com `npx vercel link` ao selecionar o projeto existente. As credenciais da aplicação são configuradas na Vercel. Habilite aprovação do environment de produção antes do primeiro deploy real.
 

@@ -21,14 +21,310 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { name: /Seu sorriso.*Nosso cuidado/ }),
+    page.getByRole("heading", {
+      name: "Seu sorriso ainda mais bonito, saudável e confiante!",
+    }),
   ).toBeVisible();
+  const firstScreen = await page.evaluate(() => {
+    const header = document.querySelector(".public-header");
+    const hero = document.querySelector(".hero");
+    if (!header || !hero) throw new Error("Missing header or hero.");
+    return {
+      viewportHeight: window.innerHeight,
+      headerHeight: header.getBoundingClientRect().height,
+      heroHeight: hero.getBoundingClientRect().height,
+    };
+  });
+  expect(
+    firstScreen.headerHeight + firstScreen.heroHeight,
+  ).toBeGreaterThanOrEqual(firstScreen.viewportHeight - 1);
+  expect(firstScreen.headerHeight + firstScreen.heroHeight).toBeLessThanOrEqual(
+    firstScreen.viewportHeight + 1,
+  );
+  await expect(page.locator(".hero-copy")).toHaveCSS(
+    "animation-name",
+    "reveal-rise",
+  );
+  const scrollCue = page.locator(".hero-scroll");
+  await expect(scrollCue).toHaveText("Conheça nossos tratamentos");
+  await expect(scrollCue).not.toHaveAttribute("href");
+  await expect(scrollCue).toHaveCSS("font-size", "16.8px");
+  await expect(scrollCue.locator(".hero-scroll-arrow")).toHaveCSS(
+    "height",
+    "30px",
+  );
+  await expect(scrollCue.locator(".hero-scroll-arrow")).toHaveCSS(
+    "animation-name",
+    "hero-scroll-nudge",
+  );
+  const menuToggle = page.getByRole("button", { name: "Abrir menu" });
+  await expect(menuToggle).toHaveCSS("color", "rgb(217, 160, 154)");
+  await expect(
+    page.getByRole("navigation", { name: "Navegação principal" }),
+  ).toBeHidden();
+  await menuToggle.click();
+  await expect(
+    page.getByRole("button", { name: "Fechar menu" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Navegação principal" })
+      .getByRole("link", { name: "Tratamentos" }),
+  ).toBeVisible();
+  const menuNavigation = page.getByRole("navigation", {
+    name: "Navegação principal",
+  });
+  await expect(
+    menuNavigation.getByRole("heading", { name: "Redes sociais" }),
+  ).toBeVisible();
+  await expect(
+    menuNavigation.getByRole("link", {
+      name: "Entrar em contato pelo WhatsApp",
+    }),
+  ).toHaveAttribute("href", "https://wa.me/5511999990000");
+  const instagramLink = menuNavigation.getByRole("link", {
+    name: "Acessar Instagram da Lumia",
+  });
+  await expect(instagramLink).toHaveAttribute(
+    "href",
+    "https://www.instagram.com/lumia_odonto/",
+  );
+  await expect(instagramLink).toHaveText("");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("button", { name: "Abrir menu" })).toBeFocused();
+  const socialCard = page.locator(".social-card");
+  await expect(socialCard).toHaveCSS("opacity", "0");
   await expect(
     page.getByRole("link", { name: "Falar no WhatsApp" }).first(),
   ).toHaveAttribute("href", "https://wa.me/5511999990000");
   await expect(
-    page.getByRole("heading", { name: "Tratamentos", exact: true }),
+    page.getByRole("heading", {
+      name: "Soluções completas para sua saúde e beleza.",
+      exact: true,
+    }),
   ).toBeVisible();
+  await expect(
+    page.getByText(/Conheça as áreas de cuidado da Lumia/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Nossos tratamentos", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: /Agendar avaliação pelo WhatsApp/ }),
+  ).toHaveAttribute("href", "https://wa.me/5511999990000");
+  const carousel = page.getByRole("region", {
+    name: "Carrossel de tratamentos",
+  });
+  await expect(carousel.locator(".service-slide-count")).toHaveCount(0);
+  const serviceWhatsapp = page.getByRole("link", {
+    name: /Agendar avaliação pelo WhatsApp/,
+  });
+  const introBox = await page.locator(".service-intro").boundingBox();
+  const carouselBox = await carousel.boundingBox();
+  const whatsappBox = await serviceWhatsapp.boundingBox();
+  if (!introBox || !carouselBox || !whatsappBox) {
+    throw new Error("Missing treatment section layout.");
+  }
+  expect(introBox.y + introBox.height).toBeLessThan(carouselBox.y);
+  expect(whatsappBox.y).toBeGreaterThan(carouselBox.y + carouselBox.height);
+  expect(
+    Math.abs(
+      whatsappBox.x +
+        whatsappBox.width / 2 -
+        (carouselBox.x + carouselBox.width / 2),
+    ),
+  ).toBeLessThan(2);
+  const serviceCards = page.locator(".service-card");
+  await expect(serviceCards).toHaveCount(1);
+  await expect(serviceCards.first().locator(".service-art")).toHaveCSS(
+    "min-height",
+    "210px",
+  );
+  await expect(serviceCards.first().locator(".service-card-content")).toHaveCSS(
+    "text-align",
+    "center",
+  );
+  await expect(carousel.locator(".service-carousel-track")).toHaveCSS(
+    "column-gap",
+    "28px",
+  );
+  await expect(
+    carousel.getByRole("button", { name: "Próximo tratamento" }),
+  ).toHaveCSS("width", "48px");
+  await expect(serviceWhatsapp).toHaveCSS("min-height", "58px");
+  await expect(
+    serviceCards.getByRole("heading", { name: "Estética Dental", exact: true }),
+  ).toBeVisible();
+  await expect(
+    serviceCards.getByRole("heading", { name: "Implantes", exact: true }),
+  ).toHaveCount(0);
+  await page.waitForTimeout(5200);
+  await expect(
+    serviceCards.getByRole("heading", { name: "Estética Dental", exact: true }),
+  ).toBeVisible();
+  await expect(
+    carousel.getByRole("button", { name: /pausar|retomar/i }),
+  ).toHaveCount(0);
+  const focusedTreatmentLink = serviceCards.first().getByRole("link", {
+    name: "Ver tratamento",
+  });
+  await focusedTreatmentLink.focus();
+  await expect(focusedTreatmentLink).toHaveCSS("opacity", "1");
+  const carouselTrack = carousel.locator(".service-carousel-track");
+  await expect(carouselTrack).not.toHaveAttribute("data-direction");
+  for (const treatment of [
+    "Implantes",
+    "Restaurações Avançadas",
+    "Cirurgias",
+    "Endodontia",
+    "Estética Facial",
+    "Estética Dental",
+  ]) {
+    await expect(
+      carousel.getByRole("button", { name: "Próximo tratamento" }),
+    ).toBeEnabled();
+    await carousel.getByRole("button", { name: "Próximo tratamento" }).click();
+    await expect(carouselTrack).toHaveAttribute("data-direction", "next");
+    await expect(carouselTrack).toHaveCSS(
+      "animation-name",
+      "treatment-pair-next",
+    );
+    await expect(carouselTrack).toHaveCSS("animation-duration", "0.95s");
+    await expect(
+      serviceCards.getByRole("heading", { name: treatment, exact: true }),
+    ).toBeVisible();
+  }
+  await page.mouse.move(0, 0);
+  await carousel.getByRole("button", { name: "Tratamento anterior" }).click();
+  await expect(carouselTrack).toHaveAttribute("data-direction", "previous");
+  await expect(carouselTrack).toHaveCSS(
+    "animation-name",
+    "treatment-pair-previous",
+  );
+  await expect(
+    serviceCards.getByRole("heading", { name: "Endodontia", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    serviceCards.getByRole("heading", { name: "Estética Facial", exact: true }),
+  ).toBeVisible();
+  await carousel.getByRole("button", { name: "Próximo tratamento" }).click();
+  const firstTreatmentCard = serviceCards.first();
+  await expect(
+    firstTreatmentCard.getByRole("heading", {
+      name: "Estética Dental",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(firstTreatmentCard.locator(".service-art")).not.toContainText(
+    /\d/,
+  );
+  await expect(firstTreatmentCard.locator("details")).toHaveCount(0);
+  await expect(
+    firstTreatmentCard.getByText(/Cuidados voltados à harmonia do sorriso/),
+  ).toBeVisible();
+  await expect(firstTreatmentCard.locator(".service-card-description")).toHaveText(
+    "Cuidados voltados à harmonia do sorriso e à aparência dos dentes. As opções adequadas são definidas após avaliação profissional.",
+  );
+  const treatmentLink = firstTreatmentCard.getByRole("link", {
+    name: "Ver tratamento",
+  });
+  await expect(treatmentLink).toHaveCSS("opacity", "0");
+  await expect(treatmentLink).toHaveAttribute(
+    "href",
+    "/tratamentos/estetica-dental",
+  );
+  const cardBeforeFocus = await firstTreatmentCard.boundingBox();
+  const arrowBeforeFocus = await carousel
+    .getByRole("button", { name: "Próximo tratamento" })
+    .boundingBox();
+  if (!cardBeforeFocus || !arrowBeforeFocus) {
+    throw new Error("Missing treatment card or carousel control.");
+  }
+  const whitePanelBeforeFocus = await firstTreatmentCard
+    .locator(".service-card-content")
+    .boundingBox();
+  if (!whitePanelBeforeFocus) {
+    throw new Error("Missing treatment card content before focus.");
+  }
+  await firstTreatmentCard.hover();
+  await expect(treatmentLink).toHaveCSS("opacity", "1");
+  const cardAfterFocus = await firstTreatmentCard.boundingBox();
+  const whitePanelAfterFocus = await firstTreatmentCard
+    .locator(".service-card-content")
+    .boundingBox();
+  const arrowAfterFocus = await carousel
+    .getByRole("button", { name: "Próximo tratamento" })
+    .boundingBox();
+  if (!cardAfterFocus || !whitePanelAfterFocus || !arrowAfterFocus) {
+    throw new Error("Missing treatment card or carousel control after focus.");
+  }
+  expect(cardAfterFocus.height).toBeCloseTo(cardBeforeFocus.height, 1);
+  expect(arrowAfterFocus.y).toBeCloseTo(arrowBeforeFocus.y, 1);
+  expect(whitePanelAfterFocus.y).toBeLessThan(whitePanelBeforeFocus.y);
+  expect(
+    Math.abs(
+      whitePanelAfterFocus.y +
+        whitePanelAfterFocus.height -
+        (cardAfterFocus.y + cardAfterFocus.height),
+    ),
+  ).toBeLessThan(2);
+  const mobileOverflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(mobileOverflow.scrollWidth).toBe(mobileOverflow.clientWidth);
+  await page.setViewportSize({ width: 320, height: 844 });
+  const narrowMobileOverflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(narrowMobileOverflow.scrollWidth).toBe(
+    narrowMobileOverflow.clientWidth,
+  );
+  await page.setViewportSize({ width: 820, height: 900 });
+  await expect(serviceCards).toHaveCount(1);
+  await page.setViewportSize({ width: 821, height: 900 });
+  await expect(serviceCards).toHaveCount(2);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await expect(serviceCards).toHaveCount(2);
+  await expect(
+    serviceCards.getByRole("heading", { name: "Estética Dental", exact: true }),
+  ).toBeVisible();
+  await expect(
+    serviceCards.getByRole("heading", { name: "Implantes", exact: true }),
+  ).toBeVisible();
+  const desktopArrowsOutsideCards = await carousel.evaluate((node) => {
+    const track = node.querySelector(".service-carousel-track")!;
+    const previous = node.querySelector(".carousel-previous")!;
+    const next = node.querySelector(".carousel-next")!;
+    return (
+      previous.getBoundingClientRect().right <=
+        track.getBoundingClientRect().left &&
+      next.getBoundingClientRect().left >= track.getBoundingClientRect().right
+    );
+  });
+  expect(desktopArrowsOutsideCards).toBe(true);
+  const treatmentPage = await page.context().newPage();
+  await treatmentPage.goto(origin + "/tratamentos/estetica-dental");
+  await expect(
+    treatmentPage.getByRole("heading", {
+      name: "Estética Dental",
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    treatmentPage.getByText(/Cuidados voltados à harmonia do sorriso/),
+  ).toBeVisible();
+  await expect(
+    treatmentPage.getByRole("link", {
+      name: /Agendar avaliação pelo WhatsApp/,
+    }),
+  ).toHaveAttribute("href", "https://wa.me/5511999990000");
+  const missingTreatment = await treatmentPage.goto(
+    origin + "/tratamentos/slug-inexistente",
+  );
+  expect(missingTreatment?.status()).toBe(404);
+  await treatmentPage.close();
   const social = page.locator("#social");
   await expect(
     social.getByRole("heading", {
@@ -53,16 +349,16 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     "src",
     /maps\.google\.com\/maps\?q=/,
   );
-  await expect(
-    location.getByText("Avenida Othon Luiz Silveira"),
-  ).toBeVisible();
+  await expect(location.getByText("Avenida Othon Luiz Silveira")).toBeVisible();
   await expect(location.getByText("Sala 4 / Interfone 1")).toBeVisible();
   await expect(
     location.getByText("Jardim Rosa de França, Guarulhos - SP"),
   ).toBeVisible();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
-    390,
-  );
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBe(clientWidth);
 
   const header = page.locator(".public-header");
   await expect(header).toHaveCSS("position", "sticky");
@@ -82,6 +378,70 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect(header).toHaveClass(/is-scrolled/);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect(header).not.toHaveClass(/is-scrolled/);
+  const socialCopy = page.locator(".social-copy");
+  await socialCopy.scrollIntoViewIfNeeded();
+  await expect(socialCopy).toHaveCSS("animation-name", "reveal-from-left");
+  await socialCard.scrollIntoViewIfNeeded();
+  await expect(socialCard).toHaveCSS("animation-name", "reveal-wipe");
+  const locationHeading = page.locator("#location-title");
+  await locationHeading.scrollIntoViewIfNeeded();
+  await expect(locationHeading).toHaveCSS("animation-name", "reveal-scale");
+  const contactCopy = page.locator(".contact-row > div");
+  await contactCopy.scrollIntoViewIfNeeded();
+  await expect(contactCopy).toHaveCSS("animation-name", "reveal-blur-up");
+  const contactButton = page.locator(".contact-row .button");
+  await contactButton.scrollIntoViewIfNeeded();
+  await expect(page.locator(".contact-row .button")).toHaveCSS(
+    "animation-name",
+    "reveal-from-right",
+  );
+  await expect(page.locator(".public-footer")).toHaveCSS(
+    "view-transition-name",
+    "public-footer",
+  );
+  await expect(page.locator(".public-footer")).not.toHaveAttribute(
+    "data-reveal",
+    /.+/,
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(scrollCue).toHaveCSS("animation-name", "none");
+  await expect(carouselTrack).toHaveCSS("animation-name", "none");
+  await expect(socialCard).toHaveCSS("animation-duration", "0s");
+});
+
+test("public route navigation uses a view transition", async ({ page }) => {
+  await page.goto("/");
+  const supportsViewTransitions = await page.evaluate(
+    () => typeof document.startViewTransition === "function",
+  );
+  test.skip(
+    !supportsViewTransitions,
+    "Browser does not support View Transitions",
+  );
+
+  await page.evaluate(() => {
+    const original = document.startViewTransition.bind(document);
+    document.documentElement.dataset.routeTransitionCalls = "0";
+    document.startViewTransition = (callbackOptions) => {
+      document.documentElement.dataset.routeTransitionCalls = String(
+        Number(document.documentElement.dataset.routeTransitionCalls) + 1,
+      );
+      return original(callbackOptions);
+    };
+  });
+
+  const treatmentLink = page.getByRole("link", { name: "Ver tratamento" });
+  const destination = await treatmentLink.getAttribute("href");
+  expect(destination).toBeTruthy();
+  await treatmentLink.click();
+  await expect(page).toHaveURL(origin + destination);
+  await expect
+    .poll(async () =>
+      Number(
+        await page.locator("html").getAttribute("data-route-transition-calls"),
+      ),
+    )
+    .toBeGreaterThan(0);
 });
 
 test("agenda and mutations require a valid session; logout revokes it", async ({

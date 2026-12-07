@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Camera, MessageCircle } from "lucide-react";
 import { Brand } from "@/components/brand";
 
-export function PublicHeader() {
+type PublicHeaderProps = {
+  whatsappUrl: string | null;
+};
+
+export function PublicHeader({ whatsappUrl }: PublicHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const header = headerRef.current;
@@ -27,13 +35,79 @@ export function PublicHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [isMenuOpen]);
+
   return (
     <header ref={headerRef} className="public-header">
       <div className="container header-row">
         <Brand />
-        <nav aria-label="Navegação principal">
-          <a href="#tratamentos">Tratamentos</a>
-          <a href="#contato">Contato</a>
+        <button
+          ref={menuButtonRef}
+          className="menu-toggle"
+          type="button"
+          aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="public-navigation"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <nav
+          id="public-navigation"
+          className="public-nav"
+          aria-label="Navegação principal"
+          hidden={!isMenuOpen}
+        >
+          <Link href="/#tratamentos" onClick={() => setIsMenuOpen(false)}>
+            Tratamentos
+          </Link>
+          <Link href="/#contato" onClick={() => setIsMenuOpen(false)}>
+            Contato
+          </Link>
+          <section
+            className="public-nav-social"
+            aria-labelledby="social-menu-title"
+          >
+            <h2 id="social-menu-title">Redes sociais</h2>
+            <div className="public-nav-social-links">
+              {whatsappUrl && (
+                <a
+                  className="public-nav-social-link"
+                  href={whatsappUrl}
+                  aria-label="Entrar em contato pelo WhatsApp"
+                  onClick={() => setIsMenuOpen(false)}
+                >
+                  <MessageCircle aria-hidden size={21} />
+                </a>
+              )}
+              <a
+                className="public-nav-social-link"
+                href="https://www.instagram.com/lumia_odonto/"
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Acessar Instagram da Lumia"
+                onClick={() => setIsMenuOpen(false)}
+              >
+                <Camera aria-hidden size={21} />
+              </a>
+            </div>
+          </section>
         </nav>
       </div>
     </header>

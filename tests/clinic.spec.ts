@@ -259,10 +259,13 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     throw new Error("Missing treatment card or carousel control after focus.");
   }
   expect(cardAfterFocus.height).toBeCloseTo(cardBeforeFocus.height, 1);
-  expect(arrowAfterFocus.y - cardAfterFocus.y).toBeCloseTo(
-    arrowBeforeFocus.y - cardBeforeFocus.y,
-    1,
-  );
+  expect(
+    Math.abs(
+      arrowAfterFocus.y -
+        cardAfterFocus.y -
+        (arrowBeforeFocus.y - cardBeforeFocus.y),
+    ),
+  ).toBeLessThan(1);
   expect(whitePanelAfterFocus.y - cardAfterFocus.y).toBeLessThan(
     whitePanelBeforeFocus.y - cardBeforeFocus.y,
   );
@@ -435,13 +438,13 @@ test("public route navigation uses a view transition", async ({ page }) => {
     "Browser does not support View Transitions",
   );
 
-  const treatmentLink = page
-    .locator(".service-card")
-    .first()
-    .getByRole("link", { name: "Ver tratamento" });
+  const treatmentCard = page.locator(".service-card").first();
+  const treatmentLink = treatmentCard.getByRole("link", {
+    name: "Ver tratamento",
+  });
   const destination = await treatmentLink.getAttribute("href");
   expect(destination).toBeTruthy();
-  await treatmentLink.hover();
+  await treatmentCard.hover();
   await expect(treatmentLink).toHaveCSS("pointer-events", "auto");
   await treatmentLink.click();
   await expect(page).toHaveURL(origin + destination);

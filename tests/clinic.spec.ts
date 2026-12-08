@@ -138,7 +138,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect(serviceCards).toHaveCount(1);
   await expect(serviceCards.first().locator(".service-art")).toHaveCSS(
     "min-height",
-    "210px",
+    "280px",
   );
   await expect(serviceCards.first().locator(".service-card-content")).toHaveCSS(
     "text-align",
@@ -430,7 +430,10 @@ test("public route navigation uses a view transition", async ({ page }) => {
     };
   });
 
-  const treatmentLink = page.getByRole("link", { name: "Ver tratamento" });
+  const treatmentLink = page
+    .locator(".service-card")
+    .first()
+    .getByRole("link", { name: "Ver tratamento" });
   const destination = await treatmentLink.getAttribute("href");
   expect(destination).toBeTruthy();
   await treatmentLink.click();

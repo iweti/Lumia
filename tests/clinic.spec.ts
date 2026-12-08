@@ -303,17 +303,20 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect(
     serviceCards.getByRole("heading", { name: "Implantes", exact: true }),
   ).toBeVisible();
-  const desktopArrowsOutsideCards = await carousel.evaluate((node) => {
-    const track = node.querySelector(".service-carousel-track")!;
-    const previous = node.querySelector(".carousel-previous")!;
-    const next = node.querySelector(".carousel-next")!;
-    return (
-      previous.getBoundingClientRect().right <=
-        track.getBoundingClientRect().left &&
-      next.getBoundingClientRect().left >= track.getBoundingClientRect().right
-    );
-  });
-  expect(desktopArrowsOutsideCards).toBe(true);
+  await expect
+    .poll(() =>
+      carousel.evaluate((node) => {
+        const track = node.querySelector(".service-carousel-track")!;
+        const previous = node.querySelector(".carousel-previous")!;
+        const next = node.querySelector(".carousel-next")!;
+        const trackBox = track.getBoundingClientRect();
+        return (
+          previous.getBoundingClientRect().right <= trackBox.left &&
+          next.getBoundingClientRect().left >= trackBox.right
+        );
+      }),
+    )
+    .toBe(true);
   const treatmentPage = await page.context().newPage();
   await treatmentPage.goto(origin + "/tratamentos/estetica-dental");
   await expect(
@@ -353,7 +356,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   ).toBe("localizacao");
   const location = page.locator("#localizacao");
   await expect(
-    location.getByRole("heading", { name: "Localização", exact: true }),
+    location.getByRole("heading", { name: "Onde estamos", exact: true }),
   ).toBeVisible();
   await expect(location.locator("iframe")).toHaveAttribute(
     "src",
@@ -372,21 +375,22 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
 
   const header = page.locator(".public-header");
   await expect(header).toHaveCSS("position", "sticky");
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(header).not.toHaveClass(/is-scrolled/);
-  await page.evaluate(() => window.scrollTo(0, 1));
+  await page.evaluate(() => window.scrollTo({ top: 1, behavior: "instant" }));
   await expect(header).toHaveClass(/is-scrolled/);
   await page.evaluate(() => {
     const stickyHeader = document.querySelector<HTMLElement>(".public-header");
     const hero = document.querySelector<HTMLElement>(".hero");
     if (!stickyHeader || !hero) throw new Error("Missing header or hero.");
     const heroBottom = hero.getBoundingClientRect().bottom + window.scrollY;
-    window.scrollTo(
-      0,
-      heroBottom - stickyHeader.getBoundingClientRect().height + 1,
-    );
+    window.scrollTo({
+      top: heroBottom - stickyHeader.getBoundingClientRect().height + 1,
+      behavior: "instant",
+    });
   });
   await expect(header).toHaveClass(/is-scrolled/);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(header).not.toHaveClass(/is-scrolled/);
   const socialCopy = page.locator(".social-copy");
   await socialCopy.scrollIntoViewIfNeeded();

@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 const origin = "http://127.0.0.1:3400";
 const email = process.env.TEST_ADMIN_EMAIL;
 const password = process.env.TEST_ADMIN_PASSWORD;
+type TransitionProbeWindow = Window & { routeTransitionCalls?: number };
+
 if (!email || !password)
   throw new Error(
     "Defina TEST_ADMIN_EMAIL e TEST_ADMIN_PASSWORD para um administrador de teste.",
@@ -421,11 +423,10 @@ test("public route navigation uses a view transition", async ({ page }) => {
   await page.addInitScript(() => {
     if (typeof document.startViewTransition !== "function") return;
     const original = document.startViewTransition.bind(document);
-    document.documentElement.dataset.routeTransitionCalls = "0";
+    const probe = window as TransitionProbeWindow;
+    probe.routeTransitionCalls = 0;
     document.startViewTransition = (callbackOptions) => {
-      document.documentElement.dataset.routeTransitionCalls = String(
-        Number(document.documentElement.dataset.routeTransitionCalls) + 1,
-      );
+      probe.routeTransitionCalls = (probe.routeTransitionCalls ?? 0) + 1;
       return original(callbackOptions);
     };
   });
@@ -437,6 +438,9 @@ test("public route navigation uses a view transition", async ({ page }) => {
     !supportsViewTransitions,
     "Browser does not support View Transitions",
   );
+  const transitionCalls = () =>
+    page.evaluate(() => (window as TransitionProbeWindow).routeTransitionCalls);
+  expect(await transitionCalls(), "View transition probe initialized").toBe(0);
 
   const treatmentCard = page.locator(".service-card").first();
   const treatmentLink = treatmentCard.getByRole("link", {
@@ -448,13 +452,7 @@ test("public route navigation uses a view transition", async ({ page }) => {
   await expect(treatmentLink).toHaveCSS("pointer-events", "auto");
   await treatmentLink.click();
   await expect(page).toHaveURL(origin + destination);
-  await expect
-    .poll(async () =>
-      Number(
-        await page.locator("html").getAttribute("data-route-transition-calls"),
-      ),
-    )
-    .toBeGreaterThan(0);
+  await expect.poll(transitionCalls).toBeGreaterThan(0);
 });
 
 test("agenda and mutations require a valid session; logout revokes it", async ({

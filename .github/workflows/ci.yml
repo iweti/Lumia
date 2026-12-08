@@ -24,6 +24,7 @@ jobs:
           --health-timeout 3s
           --health-retries 20
     env:
+      CLINIC_WHATSAPP: "5511999990000"
       DATABASE_URL: postgres://dentista:dentista_ci@127.0.0.1:5544/dentista
       SESSION_SECRET: dentista-ci-session-secret-for-ephemeral-tests
       TEST_ADMIN_EMAIL: admin@example.org

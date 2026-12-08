@@ -259,8 +259,13 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     throw new Error("Missing treatment card or carousel control after focus.");
   }
   expect(cardAfterFocus.height).toBeCloseTo(cardBeforeFocus.height, 1);
-  expect(arrowAfterFocus.y).toBeCloseTo(arrowBeforeFocus.y, 1);
-  expect(whitePanelAfterFocus.y).toBeLessThan(whitePanelBeforeFocus.y);
+  expect(arrowAfterFocus.y - cardAfterFocus.y).toBeCloseTo(
+    arrowBeforeFocus.y - cardBeforeFocus.y,
+    1,
+  );
+  expect(whitePanelAfterFocus.y - cardAfterFocus.y).toBeLessThan(
+    whitePanelBeforeFocus.y - cardBeforeFocus.y,
+  );
   expect(
     Math.abs(
       whitePanelAfterFocus.y +
@@ -410,16 +415,8 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
 });
 
 test("public route navigation uses a view transition", async ({ page }) => {
-  await page.goto("/");
-  const supportsViewTransitions = await page.evaluate(
-    () => typeof document.startViewTransition === "function",
-  );
-  test.skip(
-    !supportsViewTransitions,
-    "Browser does not support View Transitions",
-  );
-
-  await page.evaluate(() => {
+  await page.addInitScript(() => {
+    if (typeof document.startViewTransition !== "function") return;
     const original = document.startViewTransition.bind(document);
     document.documentElement.dataset.routeTransitionCalls = "0";
     document.startViewTransition = (callbackOptions) => {
@@ -429,6 +426,14 @@ test("public route navigation uses a view transition", async ({ page }) => {
       return original(callbackOptions);
     };
   });
+  await page.goto("/");
+  const supportsViewTransitions = await page.evaluate(
+    () => typeof document.startViewTransition === "function",
+  );
+  test.skip(
+    !supportsViewTransitions,
+    "Browser does not support View Transitions",
+  );
 
   const treatmentLink = page
     .locator(".service-card")
@@ -436,6 +441,8 @@ test("public route navigation uses a view transition", async ({ page }) => {
     .getByRole("link", { name: "Ver tratamento" });
   const destination = await treatmentLink.getAttribute("href");
   expect(destination).toBeTruthy();
+  await treatmentLink.hover();
+  await expect(treatmentLink).toHaveCSS("pointer-events", "auto");
   await treatmentLink.click();
   await expect(page).toHaveURL(origin + destination);
   await expect

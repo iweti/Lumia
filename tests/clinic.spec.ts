@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 
 const origin = "http://127.0.0.1:3400";
@@ -17,6 +17,14 @@ async function signIn(page: Page) {
   await page.getByLabel("Senha").fill(password!);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page).toHaveURL(/\/admin\/agenda/);
+}
+
+async function expectScrollReveal(target: Locator, animation: string) {
+  await target.evaluate((element) =>
+    element.scrollIntoView({ block: "center", behavior: "instant" }),
+  );
+  await expect(target).toHaveAttribute("data-revealed", "true");
+  await expect(target).toHaveCSS("animation-name", animation);
 }
 
 test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
@@ -136,7 +144,8 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
         (carouselBox.x + carouselBox.width / 2),
     ),
   ).toBeLessThan(2);
-  const serviceCards = page.locator(".service-card");
+  const carouselTrack = carousel.locator(".service-carousel-track:not([inert])");
+  const serviceCards = carouselTrack.locator(".service-card");
   await expect(serviceCards).toHaveCount(1);
   await expect(serviceCards.first().locator(".service-art")).toHaveCSS(
     "min-height",
@@ -146,7 +155,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     "text-align",
     "center",
   );
-  await expect(carousel.locator(".service-carousel-track")).toHaveCSS(
+  await expect(carouselTrack).toHaveCSS(
     "column-gap",
     "28px",
   );
@@ -172,7 +181,6 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   });
   await focusedTreatmentLink.focus();
   await expect(focusedTreatmentLink).toHaveCSS("opacity", "1");
-  const carouselTrack = carousel.locator(".service-carousel-track");
   await expect(carouselTrack).not.toHaveAttribute("data-direction");
   for (const treatment of [
     "Implantes",
@@ -191,7 +199,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
       "animation-name",
       "treatment-pair-next",
     );
-    await expect(carouselTrack).toHaveCSS("animation-duration", "0.95s");
+    await expect(carouselTrack).toHaveCSS("animation-duration", "0.9s");
     await expect(
       serviceCards.getByRole("heading", { name: treatment, exact: true }),
     ).toBeVisible();
@@ -210,6 +218,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     serviceCards.getByRole("heading", { name: "Estética Facial", exact: true }),
   ).toBeVisible();
   await carousel.getByRole("button", { name: "Próximo tratamento" }).click();
+  await expect(carousel.locator(".service-carousel-outgoing")).toHaveCount(0);
   const firstTreatmentCard = serviceCards.first();
   await expect(
     firstTreatmentCard.getByRole("heading", {
@@ -306,7 +315,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect
     .poll(() =>
       carousel.evaluate((node) => {
-        const track = node.querySelector(".service-carousel-track")!;
+        const track = node.querySelector(".service-carousel-track:not([inert])")!;
         const previous = node.querySelector(".carousel-previous")!;
         const next = node.querySelector(".carousel-next")!;
         const trackBox = track.getBoundingClientRect();
@@ -341,7 +350,7 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   const social = page.locator("#social");
   await expect(
     social.getByRole("heading", {
-      name: "Conheça nossa rede social",
+      name: "Acompanhe a Lumia no Instagram",
       exact: true,
     }),
   ).toBeVisible();
@@ -392,21 +401,12 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect(header).toHaveClass(/is-scrolled/);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect(header).not.toHaveClass(/is-scrolled/);
-  const socialCopy = page.locator(".social-copy");
-  await socialCopy.scrollIntoViewIfNeeded();
-  await expect(socialCopy).toHaveCSS("animation-name", "reveal-from-left");
-  await socialCard.scrollIntoViewIfNeeded();
-  await expect(socialCard).toHaveCSS("animation-name", "reveal-wipe");
-  const locationHeading = page.locator("#location-title");
-  await locationHeading.scrollIntoViewIfNeeded();
-  await expect(locationHeading).toHaveCSS("animation-name", "reveal-scale");
-  const contactCopy = page.locator(".contact-row > div");
-  await contactCopy.scrollIntoViewIfNeeded();
-  await expect(contactCopy).toHaveCSS("animation-name", "reveal-blur-up");
-  const contactButton = page.locator(".contact-row .button");
-  await contactButton.scrollIntoViewIfNeeded();
-  await expect(page.locator(".contact-row .button")).toHaveCSS(
-    "animation-name",
+  await expectScrollReveal(page.locator(".social-copy"), "reveal-from-left");
+  await expectScrollReveal(socialCard, "reveal-wipe");
+  await expectScrollReveal(location.locator("#location-title"), "reveal-scale");
+  await expectScrollReveal(page.locator(".contact-row > div"), "reveal-blur-up");
+  await expectScrollReveal(
+    page.locator(".contact-row .button"),
     "reveal-from-right",
   );
   await expect(page.locator(".public-footer")).toHaveCSS(
@@ -446,7 +446,9 @@ test("public route navigation uses a view transition", async ({ page }) => {
     page.evaluate(() => (window as TransitionProbeWindow).routeTransitionCalls);
   expect(await transitionCalls(), "View transition probe initialized").toBe(0);
 
-  const treatmentCard = page.locator(".service-card").first();
+  const treatmentCard = page
+    .locator(".service-carousel-track:not([inert]) .service-card")
+    .first();
   const treatmentLink = treatmentCard.getByRole("link", {
     name: "Ver tratamento",
   });

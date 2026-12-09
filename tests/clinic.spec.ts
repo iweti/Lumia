@@ -247,49 +247,35 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     "href",
     "/tratamentos/estetica-dental",
   );
-  const cardBeforeFocus = await firstTreatmentCard.boundingBox();
-  const arrowBeforeFocus = await carousel
-    .getByRole("button", { name: "Próximo tratamento" })
-    .boundingBox();
-  if (!cardBeforeFocus || !arrowBeforeFocus) {
-    throw new Error("Missing treatment card or carousel control.");
-  }
-  const whitePanelBeforeFocus = await firstTreatmentCard
-    .locator(".service-card-content")
-    .boundingBox();
-  if (!whitePanelBeforeFocus) {
-    throw new Error("Missing treatment card content before focus.");
-  }
+  const measureCardLayout = () =>
+    firstTreatmentCard.evaluate((card) => {
+      const controls = card
+        .closest(".service-carousel")
+        ?.querySelector(".service-carousel-controls");
+      const panel = card.querySelector(".service-card-content");
+      if (!controls || !panel) {
+        throw new Error("Missing carousel controls or treatment card content.");
+      }
+      const cardBox = card.getBoundingClientRect();
+      const controlsBox = controls.getBoundingClientRect();
+      const panelBox = panel.getBoundingClientRect();
+      return {
+        cardHeight: cardBox.height,
+        controlsTop: controlsBox.top - cardBox.top,
+        panelTop: panelBox.top - cardBox.top,
+        panelBottomGap: panelBox.bottom - cardBox.bottom,
+      };
+    });
+  const beforeHover = await measureCardLayout();
   await firstTreatmentCard.hover();
   await expect(treatmentLink).toHaveCSS("opacity", "1");
-  const cardAfterFocus = await firstTreatmentCard.boundingBox();
-  const whitePanelAfterFocus = await firstTreatmentCard
-    .locator(".service-card-content")
-    .boundingBox();
-  const arrowAfterFocus = await carousel
-    .getByRole("button", { name: "Próximo tratamento" })
-    .boundingBox();
-  if (!cardAfterFocus || !whitePanelAfterFocus || !arrowAfterFocus) {
-    throw new Error("Missing treatment card or carousel control after focus.");
-  }
-  expect(cardAfterFocus.height).toBeCloseTo(cardBeforeFocus.height, 1);
-  expect(
-    Math.abs(
-      arrowAfterFocus.y -
-        cardAfterFocus.y -
-        (arrowBeforeFocus.y - cardBeforeFocus.y),
-    ),
-  ).toBeLessThan(1);
-  expect(whitePanelAfterFocus.y - cardAfterFocus.y).toBeLessThan(
-    whitePanelBeforeFocus.y - cardBeforeFocus.y,
+  const afterHover = await measureCardLayout();
+  expect(afterHover.cardHeight).toBeCloseTo(beforeHover.cardHeight, 1);
+  expect(Math.abs(afterHover.controlsTop - beforeHover.controlsTop)).toBeLessThan(
+    1,
   );
-  expect(
-    Math.abs(
-      whitePanelAfterFocus.y +
-        whitePanelAfterFocus.height -
-        (cardAfterFocus.y + cardAfterFocus.height),
-    ),
-  ).toBeLessThan(2);
+  expect(afterHover.panelTop).toBeLessThan(beforeHover.panelTop);
+  expect(Math.abs(afterHover.panelBottomGap)).toBeLessThan(2);
   const mobileOverflow = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,

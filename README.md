@@ -1,6 +1,6 @@
 # Dentista · Lumia Odontologia
 
-Portfólio público e agenda de atendimento privada para uma clínica. O visitante encontra informações sobre os tratamentos e entra em contato pelo WhatsApp. A equipe usa uma agenda única em `/admin/agenda`. O aplicativo tem banco e contas próprios.
+Portfólio público e área administrativa privada para uma clínica. O visitante encontra informações sobre os tratamentos e entra em contato pelo WhatsApp. No menu em `/admin`, a equipe pode criar agendamentos, consultar o calendário mensal e gerenciar documentos.
 
 ## Desenvolvimento local
 
@@ -9,9 +9,9 @@ Use Node.js 24, npm e Docker Compose.
 1. Rode `npm ci` e copie `.env.example` para `.env.local`.
 2. Defina uma senha local para `POSTGRES_PASSWORD` e use a mesma senha, codificada para URL, em `DATABASE_URL`. Para simplificar a configuração local, gere uma senha hexadecimal com `openssl rand -hex 24`. Gere um valor diferente de pelo menos 32 bytes para `SESSION_SECRET`.
 3. Rode `docker compose --env-file .env.local up -d --wait db` e `npm run db:migrate`.
-4. Provisione o administrador pelo procedimento abaixo e rode `npm run dev`. Abra o site na porta 3000. A origem da URL do navegador deve coincidir com `APP_ORIGIN`. A equipe pode salvar `/admin` nos favoritos para abrir a agenda. Quando necessário, o site pede o login.
+4. Provisione o administrador pelo procedimento abaixo e rode `npm run dev`. Abra o site na porta 3000. A origem da URL do navegador deve coincidir com `APP_ORIGIN`. A equipe pode salvar `/admin` nos favoritos para abrir o menu administrativo. Quando necessário, o site pede o login.
 
-A marca vem do material de referência da Lumia. A imagem do consultório é ilustrativa. Revise o texto dos tratamentos e confirme o número comercial antes da publicação.
+A marca vem do material de referência da Lumia. As imagens do consultório e da recepção são ilustrativas. Revise o texto dos tratamentos e confirme o número comercial antes da publicação.
 
 ### Primeiro administrador
 
@@ -30,7 +30,7 @@ O comando não substitui o hash de uma conta já existente. O login limita tenta
 
 A agenda usa o horário de São Paulo. Cada consulta tem nome, telefone opcional e um intervalo com início e fim no mesmo dia. Consultas consecutivas são permitidas. Consultas canceladas ficam no histórico do dia e liberam o intervalo. Use dados fictícios em máquinas de desenvolvimento e ambientes de preview.
 
-Para verificar o código, rode `npm run lint`, `npm run typecheck` e `npm run build`. Para os testes de navegador, prepare um banco de teste recém-migrado, provisione o administrador de teste e exporte `TEST_ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD`. Rode `npx playwright install chromium` e `npm run test:e2e`. Para um Chromium local compatível, use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. A suíte grava consultas fictícias e inicia o build de produção na porta 3400.
+Para verificar o código, rode `npm run lint`, `npm run typecheck` e `npm run build`. Para os testes de navegador, prepare um banco de teste recém-migrado, provisione o administrador de teste e exporte `TEST_ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD`. Defina `CLINIC_WHATSAPP=5511999990000` ao rodar `npm run build` para que as páginas estáticas usem o número de teste. Rode `npx playwright install chromium` e `npm run test:e2e`. Para um Chromium local compatível, use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. A suíte grava consultas e documentos fictícios e executa o build de produção na porta 3400.
 
 ## Neon, Vercel e GitHub Actions
 

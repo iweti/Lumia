@@ -5,6 +5,24 @@ export function sameOrigin(request: NextRequest) {
   return request.headers.get("origin") === origin;
 }
 
+export async function readFormBody(request: Request, limit: number) {
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let length = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    length += value.length;
+    if (length > limit) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks, length);
+}
+
 export async function formFields(request: NextRequest) {
   if (
     !request.headers
@@ -12,23 +30,8 @@ export async function formFields(request: NextRequest) {
       ?.startsWith("application/x-www-form-urlencoded")
   )
     return null;
-  const reader = request.body?.getReader();
-  if (!reader) return null;
-  const buffer = new Uint8Array(4096);
-  let offset = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    if (offset + value.length > buffer.length) {
-      await reader.cancel();
-      return null;
-    }
-    buffer.set(value, offset);
-    offset += value.length;
-  }
-  return new URLSearchParams(
-    new TextDecoder().decode(buffer.subarray(0, offset)),
-  );
+  const buffer = await readFormBody(request, 4096);
+  return buffer ? new URLSearchParams(new TextDecoder().decode(buffer)) : null;
 }
 
 export function seeOther(path: string) {

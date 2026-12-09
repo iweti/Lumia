@@ -22,12 +22,17 @@ export async function POST(request: NextRequest) {
         : Response.json({ ok: true });
     }
 
+    const operation = fields.get("operation");
+    const creationError = result.error && operation === "create";
+    const fallbackDay = creationError && validDay(day) ? day : returnDay;
     const query = new URLSearchParams({
-      dia: result.day ?? (validDay(returnDay) ? returnDay : today()),
+      dia: result.day ?? (validDay(fallbackDay) ? fallbackDay : today()),
     });
     if (result.error) query.set("erro", result.error);
-    else query.set("status", fields.get("operation") ?? "create");
-    return seeOther("/admin/agenda?" + query);
+    else query.set("status", operation ?? "create");
+    return seeOther(
+      (creationError ? "/admin/agendamento?" : "/admin/agenda?") + query,
+    );
   } catch {
     return failure(503, "unavailable");
   }

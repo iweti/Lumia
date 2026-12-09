@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Brand } from "@/components/brand";
 import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
+import { clinicInstagramUrl } from "@/lib/clinic";
 
 type PublicHeaderProps = {
   whatsappUrl: string | null;
@@ -98,7 +99,7 @@ export function PublicHeader({ whatsappUrl }: PublicHeaderProps) {
               )}
               <a
                 className="public-nav-social-link"
-                href="https://www.instagram.com/lumia_odonto/"
+                href={clinicInstagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Acessar Instagram da Lumia"

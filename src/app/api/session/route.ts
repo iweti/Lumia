@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     );
     if (result === "invalid" || result === "limited")
       return seeOther("/admin/login?erro=" + result);
-    const response = seeOther("/admin/agenda");
+    const response = seeOther("/admin");
     response.cookies.set(cookieName, result, {
       ...cookieOptions(request),
       maxAge: sessionSeconds,

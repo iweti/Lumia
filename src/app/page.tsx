@@ -7,22 +7,21 @@ import {
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
-import { Brand } from "@/components/brand";
 import { PageTransition } from "@/components/page-transition";
+import { ClinicGallery } from "@/components/clinic-gallery";
+import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
 import { TreatmentCarousel } from "@/components/treatment-carousel";
 import { getClinicWhatsappUrl } from "@/lib/whatsapp";
+import {
+  clinicAddress,
+  clinicInstagramUrl,
+  clinicMapEmbedUrl,
+  clinicMapUrl,
+} from "@/lib/clinic";
 
 export const dynamic = "force-dynamic";
-
-const clinicMapQuery = encodeURIComponent(
-  "Avenida Othon Luiz Silveira, Jardim Rosa de França, Guarulhos, SP",
-);
-const clinicMapEmbedUrl =
-  "https://maps.google.com/maps?q=" + clinicMapQuery + "&output=embed";
-const clinicMapUrl =
-  "https://www.google.com/maps/search/?api=1&query=" + clinicMapQuery;
 
 export default function Home() {
   const whatsapp = getClinicWhatsappUrl();
@@ -110,6 +109,30 @@ export default function Home() {
             </section>
 
             <section
+              id="nosso-espaco"
+              className="clinic-space"
+              aria-labelledby="space-title"
+            >
+              <div className="container">
+                <h2 id="space-title">Conheça nosso espaço</h2>
+                <ClinicGallery
+                  photos={[
+                    {
+                      src: "/consultorio.webp",
+                      alt: "Ilustração de um consultório odontológico com iluminação quente e cadeira clara",
+                      caption: "Imagem ilustrativa",
+                    },
+                    {
+                      src: "/recepcao-ilustrativa.webp",
+                      alt: "Ilustração de uma recepção odontológica com bancada clara e parede de madeira",
+                      caption: "Imagem ilustrativa",
+                    },
+                  ]}
+                />
+              </div>
+            </section>
+
+            <section
               id="social"
               className="social"
               aria-labelledby="social-title"
@@ -124,7 +147,7 @@ export default function Home() {
                   </p>
                   <a
                     className="button social-cta instagram-cta"
-                    href="https://www.instagram.com/lumia_odonto/"
+                    href={clinicInstagramUrl}
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -196,15 +219,15 @@ export default function Home() {
                     <dl className="location-address">
                       <div data-reveal="rise">
                         <dt>Endereço</dt>
-                        <dd>Avenida Othon Luiz Silveira</dd>
+                        <dd>{clinicAddress.street}</dd>
                       </div>
                       <div>
                         <dt>Sala e interfone</dt>
-                        <dd>Sala 4 / Interfone 1</dd>
+                        <dd>{clinicAddress.room}</dd>
                       </div>
                       <div>
                         <dt>Bairro e cidade</dt>
-                        <dd>Jardim Rosa de França, Guarulhos - SP</dd>
+                        <dd>{clinicAddress.city}</dd>
                       </div>
                     </dl>
                     <a
@@ -257,11 +280,7 @@ export default function Home() {
           </main>
         </>
       </PageTransition>
-      <footer className="public-footer">
-        <div className="container header-row">
-          <Brand />
-        </div>
-      </footer>
+      <PublicFooter whatsapp={whatsapp} />
     </>
   );
 }

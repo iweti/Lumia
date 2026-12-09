@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { Brand } from "@/components/brand";
 import { PageTransition } from "@/components/page-transition";
+import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { WhatsAppIcon } from "@/components/social-icons";
 import { getClinicWhatsappUrl } from "@/lib/whatsapp";
@@ -92,12 +92,7 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
           </main>
         </>
       </PageTransition>
-      <footer className="public-footer">
-        <div className="container header-row">
-          <Brand />
-          <Link href="/admin/login">Área administrativa</Link>
-        </div>
-      </footer>
+      <PublicFooter whatsapp={whatsapp} showAdminLink />
     </>
   );
 }

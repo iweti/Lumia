@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 const origin = "http://127.0.0.1:3400";
 const email = process.env.TEST_ADMIN_EMAIL;
@@ -11,12 +12,19 @@ if (!email || !password)
     "Defina TEST_ADMIN_EMAIL e TEST_ADMIN_PASSWORD para um administrador de teste.",
   );
 
+test.beforeEach(async ({ context }) => {
+  await context.route("https://maps.google.com/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "" }),
+  );
+});
+
 async function signIn(page: Page) {
   await page.goto("/admin/login");
   await page.getByLabel("E-mail").fill(email!);
   await page.getByLabel("Senha").fill(password!);
   await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page).toHaveURL(/\/admin\/agenda/);
+  await expect(page).toHaveURL(origin + "/admin");
+  await expect(page.getByRole("heading", { name: "Olá!" })).toBeVisible();
 }
 
 async function expectScrollReveal(target: Locator, animation: string) {
@@ -398,13 +406,18 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     page.locator(".contact-row .button"),
     "reveal-from-right",
   );
-  await expect(page.locator(".public-footer")).toHaveCSS(
+  const footer = page.getByRole("contentinfo");
+  await expect(footer).toHaveCSS(
     "view-transition-name",
     "public-footer",
   );
-  await expect(page.locator(".public-footer")).not.toHaveAttribute(
-    "data-reveal",
-    /.+/,
+  await expect(footer).not.toHaveAttribute("data-reveal", /.+/);
+  await expect(
+    footer.getByRole("navigation", { name: "Tratamentos" }).getByRole("link"),
+  ).toHaveCount(6);
+  await expect(footer.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute(
+    "href",
+    "https://wa.me/5511999990000",
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(scrollCue).toHaveCSS("animation-name", "none");
@@ -443,11 +456,39 @@ test("public route navigation uses a view transition", async ({ page }) => {
   });
   const destination = await treatmentLink.getAttribute("href");
   expect(destination).toBeTruthy();
-  await treatmentCard.hover();
-  await expect(treatmentLink).toHaveCSS("pointer-events", "auto");
-  await treatmentLink.click();
+  await treatmentLink.focus();
+  await expect(treatmentLink).toBeFocused();
+  await treatmentLink.press("Enter");
   await expect(page).toHaveURL(origin + destination);
   await expect.poll(transitionCalls).toBeGreaterThan(0);
+});
+
+test("clinic gallery keeps the dots in sync with manual and automatic navigation", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.goto("/");
+
+  const gallery = page.getByRole("region", { name: "Conheça nosso espaço" });
+  const slide = gallery.locator(".space-gallery-photo");
+  await expect(slide).toHaveAttribute("aria-live", "off");
+  const dots = gallery
+    .getByRole("group", { name: "Selecionar imagem" })
+    .getByRole("button");
+  await expect(dots).toHaveCount(2);
+
+  await dots.last().click();
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
+  await page.clock.runFor(6000);
+  await expect(dots.first()).toHaveAttribute("aria-current", "true");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(slide).toHaveAttribute("aria-live", "polite");
+  await gallery.getByRole("button", { name: "Foto anterior" }).click();
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
+  await page.clock.runFor(6000);
+  await expect(dots.last()).toHaveAttribute("aria-current", "true");
 });
 
 test("agenda and mutations require a valid session; logout revokes it", async ({
@@ -462,6 +503,8 @@ test("agenda and mutations require a valid session; logout revokes it", async ({
   });
   expect(call.status()).toBe(401);
   await signIn(page);
+  await page.getByRole("link", { name: "Visualizar agenda" }).click();
+  await expect(page.getByRole("heading", { name: "Visualizar agenda" })).toBeVisible();
   const cookie = (await page.context().cookies()).find(
     ({ name }) => name === "dentista_session",
   );
@@ -495,8 +538,9 @@ test("invalid credentials and attempt limit", async ({ page }) => {
 
 test("create, reschedule and cancel from the agenda", async ({ page }) => {
   await signIn(page);
-  await page.goto("/admin/agenda?dia=2084-06-12");
+  await page.getByRole("link", { name: "Realizar agendamento" }).click();
   const form = page.getByRole("region", { name: "Novo agendamento" });
+  await form.getByLabel("Data").fill("2084-06-12");
   await form.getByLabel("Nome").fill("Pessoa de Teste");
   await form.getByLabel("Telefone").fill("11999990000");
   await form.getByLabel("Início").fill("09:00");
@@ -506,6 +550,19 @@ test("create, reschedule and cancel from the agenda", async ({ page }) => {
   const entry = page
     .locator("article")
     .filter({ has: page.getByRole("heading", { name: "Pessoa de Teste" }) });
+  const selectedDay = page.getByRole("link", {
+    name: /12 de junho de 2084, 1 agendamento$/,
+  });
+  await expect(selectedDay).toHaveAttribute("aria-expanded", "true");
+  await expect(entry.getByText("11999990000")).toBeVisible();
+  await selectedDay.click();
+  await expect(entry).toHaveCount(0);
+  await page.getByRole("link", { name: "Próximo mês" }).click();
+  await expect(
+    page.getByRole("heading", { name: "julho de 2084" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Mês anterior" }).click();
+  await selectedDay.click();
   await entry.getByText("Editar ou cancelar").click();
   await entry.getByLabel("Início").fill("10:00");
   await entry.getByLabel("Fim").fill("10:30");
@@ -514,6 +571,66 @@ test("create, reschedule and cancel from the agenda", async ({ page }) => {
   await entry.getByText("Editar ou cancelar").click();
   await entry.getByRole("button", { name: "Cancelar agendamento" }).click();
   await expect(entry.getByText("Cancelado", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /12 de junho de 2084, 0 agendamentos$/ }),
+  ).toHaveAttribute("aria-expanded", "true");
+});
+
+test("documents can be added, previewed and removed by an administrator", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/admin/documentos");
+  await expect(page).toHaveURL(origin + "/admin/login");
+  await signIn(page);
+  await page.getByRole("link", { name: "Documentos" }).click();
+
+  const contents = await readFile("public/instagram-lumia.png");
+  const name = "Formulário de teste.png";
+  await page.getByLabel("Arquivo", { exact: true }).setInputFiles({
+    name,
+    mimeType: "image/png",
+    buffer: contents,
+  });
+  await page.getByRole("button", { name: "Adicionar arquivo" }).click();
+  await expect(page.getByRole("status")).toHaveText("Arquivo adicionado.");
+  const preview = page.getByRole("img", { name: "Prévia de " + name });
+  await expect
+    .poll(() =>
+      preview.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+
+  const print = page.getByRole("link", { name: "Abrir para imprimir" });
+  const filePath = (await print.getAttribute("href"))!;
+  await expect(print).toHaveAttribute("target", "_blank");
+  const file = await page.request.get(filePath);
+  expect(file.headers()["content-type"]).toBe("image/png");
+  expect(file.headers()["content-disposition"]).toMatch(/^inline;/);
+  expect(await file.body()).toEqual(contents);
+  expect((await request.get(filePath)).status()).toBe(401);
+
+  await page.getByText("Remover arquivo", { exact: true }).click();
+  await page.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(page.getByRole("status")).toHaveText("Arquivo removido.");
+  expect((await page.request.get(filePath)).status()).toBe(404);
+
+  const sample = await page.context().newPage();
+  await sample.setContent("<p>Documento de teste</p>");
+  const pdf = await sample.pdf();
+  await sample.close();
+  await page.getByLabel("Arquivo", { exact: true }).setInputFiles({
+    name: "Modelo.pdf",
+    mimeType: "application/pdf",
+    buffer: pdf,
+  });
+  await page.getByRole("button", { name: "Adicionar arquivo" }).click();
+  const pdfPreview = page.getByTitle("Prévia de Modelo.pdf");
+  await expect(pdfPreview).toBeVisible();
+  const pdfPath = (await pdfPreview.getAttribute("src"))!;
+  const pdfResponse = await page.request.get(pdfPath);
+  expect(pdfResponse.headers()["content-type"]).toBe("application/pdf");
+  expect(await pdfResponse.body()).toEqual(pdf);
 });
 
 test("concurrent overlaps are rejected and cancellation releases the interval", async ({

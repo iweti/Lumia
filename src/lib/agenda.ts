@@ -4,6 +4,15 @@ const timeZone = "America/Sao_Paulo";
 const minute = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const appointmentErrors = new Map([
+  [
+    "invalid",
+    "Revise os dados. O horário de fim precisa ser posterior ao início.",
+  ],
+  ["overlap", "Esse horário já está ocupado. Escolha outro intervalo."],
+  ["missing", "O agendamento foi cancelado ou não está disponível."],
+]);
+
 export function validDay(day: string) {
   if (!/^20\d{2}-\d{2}-\d{2}$/.test(day)) return false;
   const date = new Date(day + "T00:00:00Z");
@@ -41,6 +50,20 @@ export async function appointments(day: string) {
     [day],
   );
   return rows;
+}
+
+export async function appointmentCounts(month: string) {
+  const { rows } = await db().query<{ day: string; count: number }>(
+    `SELECT to_char(starts_at AT TIME ZONE 'America/Sao_Paulo', 'YYYY-MM-DD') AS day,
+            count(*)::integer AS count
+       FROM appointments
+      WHERE cancelled_at IS NULL
+        AND starts_at >= ($1::date::timestamp AT TIME ZONE 'America/Sao_Paulo')
+        AND starts_at < (($1::date + interval '1 month') AT TIME ZONE 'America/Sao_Paulo')
+      GROUP BY 1`,
+    [month + "-01"],
+  );
+  return new Map(rows.map(({ day, count }) => [day, count]));
 }
 
 export async function saveAppointment(form: URLSearchParams, day: string) {

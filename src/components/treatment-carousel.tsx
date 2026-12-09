@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { treatments } from "@/lib/treatments";
@@ -27,6 +27,8 @@ export function TreatmentCarousel() {
   );
   const cardsPerPage = isSmallScreen ? 1 : 2;
   const [currentTreatmentPosition, setCurrentTreatmentPosition] = useState(0);
+  const activeTrack = useRef<HTMLDivElement>(null);
+  const [outgoingIndex, setOutgoingIndex] = useState<number | null>(null);
   const [slideDirection, setSlideDirection] = useState<SlideDirection | null>(
     null,
   );
@@ -36,22 +38,51 @@ export function TreatmentCarousel() {
       ? currentTreatmentPosition
       : Math.floor(currentTreatmentPosition / 2) * 2;
   const currentPageIndex = Math.floor(firstTreatmentIndex / cardsPerPage);
-  const visibleTreatments = treatments.slice(
-    firstTreatmentIndex,
-    firstTreatmentIndex + cardsPerPage,
-  );
 
-  const showPrevious = () => {
-    setSlideDirection("previous");
-    setCurrentTreatmentPosition(
-      ((currentPageIndex - 1 + pageCount) % pageCount) * cardsPerPage,
+  useEffect(() => {
+    const card = activeTrack.current?.querySelector(".service-card");
+    if (!isSmallScreen || !card) return;
+
+    const noHover = window.matchMedia("(hover: none)");
+    let observer: IntersectionObserver | undefined;
+
+    const observeCenter = () => {
+      observer?.disconnect();
+      if (!noHover.matches) {
+        card.removeAttribute("data-centered");
+        return;
+      }
+
+      const inset = Math.floor(window.innerHeight * 0.44);
+      observer = new IntersectionObserver(
+        ([entry]) => card.toggleAttribute("data-centered", entry.isIntersecting),
+        { rootMargin: `-${inset}px 0px` },
+      );
+      observer.observe(card);
+    };
+
+    observeCenter();
+    window.addEventListener("resize", observeCenter);
+    noHover.addEventListener("change", observeCenter);
+
+    return () => {
+      observer?.disconnect();
+      card.removeAttribute("data-centered");
+      window.removeEventListener("resize", observeCenter);
+      noHover.removeEventListener("change", observeCenter);
+    };
+  }, [currentTreatmentPosition, isSmallScreen]);
+
+  const changePage = (direction: SlideDirection) => {
+    const offset = direction === "next" ? 1 : -1;
+    setOutgoingIndex(
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? null
+        : firstTreatmentIndex,
     );
-  };
-
-  const showNext = () => {
-    setSlideDirection("next");
+    setSlideDirection(direction);
     setCurrentTreatmentPosition(
-      ((currentPageIndex + 1) % pageCount) * cardsPerPage,
+      ((currentPageIndex + offset + pageCount) % pageCount) * cardsPerPage,
     );
   };
 
@@ -69,7 +100,7 @@ export function TreatmentCarousel() {
           className="carousel-button carousel-previous"
           type="button"
           aria-label="Tratamento anterior"
-          onClick={showPrevious}
+          onClick={() => changePage("previous")}
         >
           <ArrowLeft aria-hidden size={25} />
         </button>
@@ -77,50 +108,68 @@ export function TreatmentCarousel() {
           className="carousel-button carousel-next"
           type="button"
           aria-label="Próximo tratamento"
-          onClick={showNext}
+          onClick={() => changePage("next")}
         >
           <ArrowRight aria-hidden size={25} />
         </button>
       </div>
-      <div
-        key={currentTreatmentPosition}
-        className="service-carousel-track"
-        data-direction={slideDirection ?? undefined}
-        aria-live="polite"
-      >
-        {visibleTreatments.map((treatment, index) => {
-          const treatmentIndex = firstTreatmentIndex + index;
-          const Icon = treatment.icon;
+      {(outgoingIndex === null
+        ? [firstTreatmentIndex]
+        : [firstTreatmentIndex, outgoingIndex]
+      ).map((start, layer) => (
+        <div
+          key={`${currentTreatmentPosition}-${layer}`}
+          ref={layer === 0 ? activeTrack : undefined}
+          className={
+            layer === 0
+              ? "service-carousel-track"
+              : "service-carousel-track service-carousel-outgoing"
+          }
+          data-direction={slideDirection ?? undefined}
+          aria-live={layer === 0 ? "polite" : undefined}
+          aria-hidden={layer === 1 || undefined}
+          inert={layer === 1}
+          onAnimationEnd={(event) => {
+            if (layer === 1 && event.target === event.currentTarget)
+              setOutgoingIndex(null);
+          }}
+        >
+          {treatments
+            .slice(start, start + cardsPerPage)
+            .map((treatment, index) => {
+              const treatmentIndex = start + index;
+              const Icon = treatment.icon;
 
-          return (
-            <article
-              key={treatment.slug}
-              className="service-card"
-              data-treatment-index={treatmentIndex}
-              role="group"
-              aria-roledescription="slide"
-              aria-label={`${treatmentIndex + 1} de ${treatments.length}: ${treatment.title}`}
-            >
-              <div className="service-art">
-                <Icon aria-hidden size={48} />
-              </div>
-              <div className="service-card-content">
-                <h3>{treatment.title}</h3>
-                <p className="service-card-description">
-                  {treatment.description}
-                </p>
-                <Link
-                  className="service-more"
-                  href={"/tratamentos/" + treatment.slug}
+              return (
+                <article
+                  key={treatment.slug}
+                  className="service-card"
+                  data-treatment-index={treatmentIndex}
+                  role="group"
+                  aria-roledescription="slide"
+                  aria-label={`${treatmentIndex + 1} de ${treatments.length}: ${treatment.title}`}
                 >
-                  Ver tratamento
-                  <ArrowUpRight aria-hidden size={16} />
-                </Link>
-              </div>
-            </article>
-          );
-        })}
-      </div>
+                  <div className="service-art">
+                    <Icon aria-hidden size={48} />
+                  </div>
+                  <div className="service-card-content">
+                    <h3>{treatment.title}</h3>
+                    <p className="service-card-description">
+                      {treatment.description}
+                    </p>
+                    <Link
+                      className="service-more"
+                      href={"/tratamentos/" + treatment.slug}
+                    >
+                      Ver tratamento
+                      <ArrowUpRight aria-hidden size={16} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+        </div>
+      ))}
     </div>
   );
 }

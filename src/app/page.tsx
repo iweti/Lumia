@@ -117,7 +117,7 @@ export default function Home() {
               <div className="container social-grid">
                 <div className="social-copy" data-reveal="from-left">
                   <p className="social-eyebrow">Conecte-se com a Lumia</p>
-                  <h2 id="social-title">Conheça nossa rede social</h2>
+                  <h2 id="social-title">Acompanhe a Lumia no Instagram</h2>
                   <p>
                     Acompanhe dicas de saúde bucal, novidades da clínica e
                     conteúdos para inspirar o cuidado com o seu sorriso.
@@ -147,14 +147,11 @@ export default function Home() {
                       height={150}
                     />
                     <div>
-                      <strong>Conteúdo de quem cuida</strong>
-                      <span>@lumia_odonto</span>
+                      <strong>@lumia_odonto</strong>
+                      <span>Conteúdo de quem cuida</span>
                     </div>
+                    <InstagramIcon size={22} />
                   </div>
-                  <p>
-                    Um espaço para aprender, se inspirar e acompanhar de perto
-                    nossas novidades.
-                  </p>
                   <div className="social-topics">
                     <div>
                       <ShieldCheck aria-hidden size={19} />

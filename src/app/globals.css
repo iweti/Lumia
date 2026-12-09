@@ -211,6 +211,21 @@ summary:focus-visible {
 .public-header .public-nav[hidden] {
   display: none;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .public-header .public-nav:not([hidden]) {
+    animation: public-nav-enter 240ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+  }
+}
+@keyframes public-nav-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 .public-nav a {
   padding: 0.65rem 0.75rem;
   border-radius: 2px;
@@ -569,10 +584,23 @@ summary:focus-visible {
   align-items: stretch;
 }
 .service-carousel-track[data-direction="next"] {
-  animation: treatment-pair-next 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: treatment-pair-next 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
 }
 .service-carousel-track[data-direction="previous"] {
-  animation: treatment-pair-previous 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: treatment-pair-previous 900ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+.service-carousel-outgoing {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+.service-carousel-outgoing[data-direction="next"] {
+  --exit-position: max(-18%, -110px);
+  animation-name: treatment-pair-exit;
+}
+.service-carousel-outgoing[data-direction="previous"] {
+  --exit-position: min(18%, 110px);
+  animation-name: treatment-pair-exit;
 }
 .service-card {
   position: relative;
@@ -585,8 +613,7 @@ summary:focus-visible {
     box-shadow 220ms ease,
     border-color 220ms ease;
 }
-.service-card:hover,
-.service-card:focus-within {
+.service-card:is(:hover, :focus-within, [data-centered]) {
   border-color: #d3aaa1;
   box-shadow: 0 16px 30px #332b2b1c;
 }
@@ -636,12 +663,10 @@ summary:focus-visible {
   z-index: 1;
   transition: transform 260ms ease;
 }
-.service-card:hover .service-art::after,
-.service-card:focus-within .service-art::after {
+.service-card:is(:hover, :focus-within, [data-centered]) .service-art::after {
   transform: scale(1.14);
 }
-.service-card:hover .service-art svg,
-.service-card:focus-within .service-art svg {
+.service-card:is(:hover, :focus-within, [data-centered]) .service-art svg {
   transform: scale(1.12);
 }
 .service-card-content {
@@ -661,8 +686,7 @@ summary:focus-visible {
     transform 240ms ease,
     box-shadow 240ms ease;
 }
-.service-card:hover .service-card-content,
-.service-card:focus-within .service-card-content {
+.service-card:is(:hover, :focus-within, [data-centered]) .service-card-content {
   box-shadow: 0 -8px 22px #332b2b18;
 }
 .service-card svg {
@@ -700,8 +724,7 @@ summary:focus-visible {
     sans-serif;
   text-underline-offset: 0.25em;
 }
-.service-card:hover .service-more,
-.service-card:focus-within .service-more {
+.service-card:is(:hover, :focus-within, [data-centered]) .service-more {
   max-height: 2rem;
   margin-top: 0.9rem;
   opacity: 1;
@@ -918,18 +941,28 @@ summary:focus-visible {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.social-copy h2 {
+  max-width: 17ch;
+  font-size: clamp(2.3rem, 5vw, 4.2rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.social-copy .instagram-cta {
+  min-height: 58px;
+  margin-top: 1.65rem;
+  font-size: 0.9rem;
+}
 .social-copy > p:not(.social-eyebrow) {
   max-width: 44ch;
   margin-top: 0.85rem;
   color: var(--muted);
 }
 .social-card {
-  padding: clamp(1.1rem, 3vw, 2.4rem);
-  border: 1px solid #e6c6bf;
-  border-top: 3px solid var(--copper);
+  padding: clamp(1.25rem, 4vw, 2.75rem);
+  border: 1px solid #74534e;
   border-radius: 24px;
-  background: var(--white);
-  box-shadow: 0 18px 42px #633d361a;
+  background: #241918;
+  box-shadow: 0 20px 42px #3b211f38;
 }
 .social-card-heading {
   display: flex;
@@ -951,30 +984,30 @@ summary:focus-visible {
   gap: 0.2rem;
 }
 .social-card-heading strong {
-  color: var(--ink);
+  color: var(--white);
+  font-size: clamp(0.95rem, 2vw, 1.3rem);
+  overflow-wrap: anywhere;
 }
 .social-card-heading div span {
-  color: var(--muted);
+  color: var(--blush);
   font-size: 0.85rem;
 }
-.social-card > p {
-  margin-top: 1.2rem;
-  color: var(--muted);
+.social-card-heading > svg {
+  flex: 0 0 auto;
+  margin-left: auto;
+  color: var(--rose);
 }
 .social-topics {
   display: grid;
-  gap: 0.65rem;
-  margin-top: 1.2rem;
+  margin-top: 1.5rem;
 }
 .social-topics > div {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.68rem 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  color: var(--ink);
+  padding: 0.7rem 0;
+  border-top: 1px solid #d9a09a40;
+  color: var(--blush);
   font-size: 0.9rem;
 }
 .social-topics svg {
@@ -982,8 +1015,8 @@ summary:focus-visible {
   flex: 0 0 auto;
   padding: 0.4rem;
   border-radius: 50%;
-  background: var(--blush);
-  color: #633d36;
+  background: #d9a09a1f;
+  color: var(--rose);
 }
 .contact {
   padding-block: 3.5rem;
@@ -1227,6 +1260,13 @@ summary:focus-visible {
   }
   .social-grid {
     grid-template-columns: 1fr;
+  }
+  .social-copy {
+    text-align: center;
+  }
+  .social-copy h2,
+  .social-copy > p:not(.social-eyebrow) {
+    margin-inline: auto;
   }
   .services {
     padding-block: 2.8rem;
@@ -1497,21 +1537,27 @@ summary:focus-visible {
 @keyframes treatment-pair-next {
   from {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(min(18%, 110px));
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
   }
 }
 @keyframes treatment-pair-previous {
   from {
     opacity: 0;
-    transform: translateX(-28px);
+    transform: translateX(max(-18%, -110px));
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: none;
+  }
+}
+@keyframes treatment-pair-exit {
+  to {
+    opacity: 0;
+    transform: translateX(var(--exit-position));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1530,6 +1576,9 @@ summary:focus-visible {
   }
   .service-carousel-track[data-direction] {
     animation: none;
+  }
+  .service-carousel-outgoing {
+    display: none;
   }
   .hero-scroll-arrow {
     animation: none;

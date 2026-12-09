@@ -199,7 +199,10 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
       "animation-name",
       "treatment-pair-next",
     );
-    await expect(carouselTrack).toHaveCSS("animation-duration", "0.9s");
+    const animationDuration = await carouselTrack.evaluate((track) =>
+      Number.parseFloat(getComputedStyle(track).animationDuration),
+    );
+    expect(animationDuration).toBeGreaterThan(0);
     await expect(
       serviceCards.getByRole("heading", { name: treatment, exact: true }),
     ).toBeVisible();

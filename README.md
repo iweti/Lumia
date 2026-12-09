@@ -9,7 +9,7 @@ Use Node.js 24, npm e Docker Compose.
 1. Rode `npm ci` e copie `.env.example` para `.env.local`.
 2. Defina uma senha local para `POSTGRES_PASSWORD` e use a mesma senha, codificada para URL, em `DATABASE_URL`. Para simplificar a configuração local, gere uma senha hexadecimal com `openssl rand -hex 24`. Gere um valor diferente de pelo menos 32 bytes para `SESSION_SECRET`.
 3. Rode `docker compose --env-file .env.local up -d --wait db` e `npm run db:migrate`.
-4. Provisione o administrador pelo procedimento abaixo e rode `npm run dev`. Abra o site na porta 3000. A origem da URL do navegador deve coincidir com `APP_ORIGIN`. O painel fica em `/admin/login`.
+4. Provisione o administrador pelo procedimento abaixo e rode `npm run dev`. Abra o site na porta 3000. A origem da URL do navegador deve coincidir com `APP_ORIGIN`. A equipe pode salvar `/admin` nos favoritos para abrir a agenda. Quando necessário, o site pede o login.
 
 A marca vem do material de referência da Lumia. A imagem do consultório é ilustrativa. Revise o texto dos tratamentos e confirme o número comercial antes da publicação.
 

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Camera, MessageCircle } from "lucide-react";
 import { Brand } from "@/components/brand";
+import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
 
 type PublicHeaderProps = {
   whatsappUrl: string | null;
@@ -93,7 +93,7 @@ export function PublicHeader({ whatsappUrl }: PublicHeaderProps) {
                   aria-label="Entrar em contato pelo WhatsApp"
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  <MessageCircle aria-hidden size={21} />
+                  <WhatsAppIcon size={21} />
                 </a>
               )}
               <a
@@ -104,7 +104,7 @@ export function PublicHeader({ whatsappUrl }: PublicHeaderProps) {
                 aria-label="Acessar Instagram da Lumia"
                 onClick={() => setIsMenuOpen(false)}
               >
-                <Camera aria-hidden size={21} />
+                <InstagramIcon size={21} />
               </a>
             </div>
           </section>

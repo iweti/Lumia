@@ -1,18 +1,16 @@
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowDown,
   ArrowUpRight,
-  Camera,
   Heart,
   MapPin,
-  MessageCircle,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { PageTransition } from "@/components/page-transition";
 import { PublicHeader } from "@/components/public-header";
+import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
 import { TreatmentCarousel } from "@/components/treatment-carousel";
 import { getClinicWhatsappUrl } from "@/lib/whatsapp";
 
@@ -46,9 +44,12 @@ export default function Home() {
                   <p>Sessões pensadas e únicas para cada paciente.</p>
                   <div className="hero-links">
                     {whatsapp && (
-                      <a className="button rose" href={whatsapp}>
-                        <MessageCircle size={19} /> Falar no WhatsApp{" "}
-                        <ArrowUpRight size={17} />
+                      <a
+                        className="button social-cta whatsapp-cta"
+                        href={whatsapp}
+                      >
+                        <WhatsAppIcon size={19} /> Falar no WhatsApp{" "}
+                        <ArrowUpRight aria-hidden size={17} />
                       </a>
                     )}
                   </div>
@@ -94,12 +95,12 @@ export default function Home() {
                   <TreatmentCarousel />
                   {whatsapp && (
                     <a
-                      className="button rose service-whatsapp"
+                      className="button social-cta whatsapp-cta service-whatsapp"
                       href={whatsapp}
                       data-reveal="pop"
                       data-reveal-delay="2"
                     >
-                      <MessageCircle aria-hidden size={22} />
+                      <WhatsAppIcon size={22} />
                       Agendar avaliação pelo WhatsApp
                       <ArrowUpRight aria-hidden size={20} />
                     </a>
@@ -122,12 +123,12 @@ export default function Home() {
                     conteúdos para inspirar o cuidado com o seu sorriso.
                   </p>
                   <a
-                    className="button instagram"
+                    className="button social-cta instagram-cta"
                     href="https://www.instagram.com/lumia_odonto/"
                     target="_blank"
                     rel="noreferrer"
                   >
-                    <Camera aria-hidden size={19} />
+                    <InstagramIcon size={19} />
                     Ir para o Instagram
                     <ArrowUpRight aria-hidden size={17} />
                   </a>
@@ -147,7 +148,7 @@ export default function Home() {
                     />
                     <div>
                       <strong>Conteúdo de quem cuida</strong>
-                      <span>Inspiração para o seu dia a dia</span>
+                      <span>@lumia_odonto</span>
                     </div>
                   </div>
                   <p>
@@ -182,18 +183,9 @@ export default function Home() {
                   Onde estamos
                 </h2>
                 <div className="location-grid">
-                  <iframe
-                    className="location-map"
-                    data-reveal="from-left"
-                    title="Mapa do Google Maps — Lumia Odontologia"
-                    src={clinicMapEmbedUrl}
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    allowFullScreen
-                  />
                   <div
                     className="location-info"
-                    data-reveal="from-right"
+                    data-reveal="from-left"
                     data-reveal-delay="1"
                   >
                     <h3>
@@ -219,15 +211,25 @@ export default function Home() {
                       </div>
                     </dl>
                     <a
-                      className="text-link location-map-link"
+                      className="button social-cta location-map-link"
                       href={clinicMapUrl}
                       target="_blank"
                       rel="noreferrer"
                     >
+                      <MapPin aria-hidden size={18} />
                       Abrir rota no Google Maps
                       <ArrowUpRight aria-hidden size={17} />
                     </a>
                   </div>
+                  <iframe
+                    className="location-map"
+                    data-reveal="from-right"
+                    title="Mapa do Google Maps — Lumia Odontologia"
+                    src={clinicMapEmbedUrl}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    allowFullScreen
+                  />
                 </div>
               </div>
             </section>
@@ -244,13 +246,13 @@ export default function Home() {
                 </div>
                 {whatsapp && (
                   <a
-                    className="button dark"
+                    className="button social-cta whatsapp-cta"
                     href={whatsapp}
                     data-reveal="from-right"
                     data-reveal-delay="2"
                   >
-                    <MessageCircle size={19} /> Falar no WhatsApp{" "}
-                    <ArrowUpRight size={17} />
+                    <WhatsAppIcon size={19} /> Falar no WhatsApp{" "}
+                    <ArrowUpRight aria-hidden size={17} />
                   </a>
                 )}
               </div>
@@ -261,7 +263,6 @@ export default function Home() {
       <footer className="public-footer">
         <div className="container header-row">
           <Brand />
-          <Link href="/admin/login">Área administrativa</Link>
         </div>
       </footer>
     </>

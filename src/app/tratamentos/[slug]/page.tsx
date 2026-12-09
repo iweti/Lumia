@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { PageTransition } from "@/components/page-transition";
 import { PublicHeader } from "@/components/public-header";
+import { WhatsAppIcon } from "@/components/social-icons";
 import { getClinicWhatsappUrl } from "@/lib/whatsapp";
 import { treatments } from "@/lib/treatments";
 
@@ -67,10 +68,10 @@ export default async function TreatmentPage({ params }: TreatmentPageProps) {
                   </p>
                   {whatsapp && (
                     <a
-                      className="button rose treatment-whatsapp"
+                      className="button social-cta whatsapp-cta treatment-whatsapp"
                       href={whatsapp}
                     >
-                      <MessageCircle aria-hidden size={19} />
+                      <WhatsAppIcon size={19} />
                       Agendar avaliação pelo WhatsApp
                       <ArrowUpRight aria-hidden size={17} />
                     </a>

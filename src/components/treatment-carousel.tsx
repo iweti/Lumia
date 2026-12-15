@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { treatments } from "@/lib/treatments";
@@ -138,19 +139,22 @@ export function TreatmentCarousel() {
             .slice(start, start + cardsPerPage)
             .map((treatment, index) => {
               const treatmentIndex = start + index;
-              const Icon = treatment.icon;
 
               return (
                 <article
                   key={treatment.slug}
                   className="service-card"
-                  data-treatment-index={treatmentIndex}
                   role="group"
                   aria-roledescription="slide"
                   aria-label={`${treatmentIndex + 1} de ${treatments.length}: ${treatment.title}`}
                 >
                   <div className="service-art">
-                    <Icon aria-hidden size={48} />
+                    <Image
+                      src={`/tratamentos/${treatment.slug}.webp`}
+                      alt=""
+                      fill
+                      sizes="(max-width: 530px) calc(100vw - 104px), (max-width: 820px) 488px, 444px"
+                    />
                   </div>
                   <div className="service-card-content">
                     <h3>{treatment.title}</h3>

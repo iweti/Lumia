@@ -19,14 +19,20 @@ try {
   );
   const directory = new URL("../db/migrations/", import.meta.url);
   const files = (await readdir(directory))
-    .filter((file) => /^\d+_.+\.sql$/.test(file))
+    .filter((file) => /^\d+_.+\.(sql|mjs)$/.test(file))
     .sort();
   if (!files.length) throw new Error("Nenhuma migration encontrada.");
   const { rows } = await client.query("SELECT name FROM schema_migrations");
   const applied = new Set(rows.map(({ name }) => name));
   for (const file of files) {
     if (applied.has(file)) continue;
-    await client.query(await readFile(new URL(file, directory), "utf8"));
+    const migration = new URL(file, directory);
+    if (file.endsWith(".sql")) {
+      await client.query(await readFile(migration, "utf8"));
+    } else {
+      const { default: apply } = await import(migration.href);
+      await apply(client);
+    }
     await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [
       file,
     ]);

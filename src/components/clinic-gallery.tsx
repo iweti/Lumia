@@ -40,7 +40,7 @@ export function ClinicGallery({
   }
 
   return (
-    <figure className="space-gallery">
+    <figure className="space-gallery" data-reveal="scale" data-reveal-delay="1">
       <div
         className="space-gallery-photo"
         aria-live={isPlaying ? "off" : "polite"}

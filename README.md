@@ -1,6 +1,6 @@
 # Dentista · Lumia Odontologia
 
-Portfólio público e área administrativa privada para uma clínica. O visitante encontra informações sobre os tratamentos e entra em contato pelo WhatsApp. No menu em `/admin`, a equipe pode criar agendamentos, consultar o calendário mensal e gerenciar documentos.
+Portfólio público e área administrativa privada para uma clínica. O visitante encontra informações sobre os tratamentos e entra em contato pelo WhatsApp. No menu em `/admin`, a equipe pode criar agendamentos, consultar o calendário mensal e acessar o catálogo de modelos de documentos em branco.
 
 ## Desenvolvimento local
 
@@ -30,7 +30,9 @@ O comando não substitui o hash de uma conta já existente. O login limita tenta
 
 A agenda usa o horário de São Paulo. Cada consulta tem nome, telefone opcional e um intervalo com início e fim no mesmo dia. Consultas consecutivas são permitidas. Consultas canceladas ficam no histórico do dia e liberam o intervalo. Use dados fictícios em máquinas de desenvolvimento e ambientes de preview.
 
-Para verificar o código, rode `npm run lint`, `npm run typecheck` e `npm run build`. Para os testes de navegador, prepare um banco de teste recém-migrado, provisione o administrador de teste e exporte `TEST_ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD`. Defina `CLINIC_WHATSAPP=5511999990000` ao rodar `npm run build` para que as páginas estáticas usem o número de teste. Rode `npx playwright install chromium` e `npm run test:e2e`. Para um Chromium local compatível, use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. A suíte grava consultas e documentos fictícios e executa o build de produção na porta 3400.
+Para verificar o código, rode `npm run lint`, `npm run typecheck` e `npm run build`. Para os testes de navegador, prepare um banco de teste recém-migrado, provisione o administrador de teste e exporte `TEST_ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD`. Defina `CLINIC_WHATSAPP=5511999990000` ao rodar `npm run build` para que as páginas estáticas usem o número de teste. Rode `npx playwright install chromium` e `npm run test:e2e`. Para um Chromium local compatível, use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. A suíte grava consultas fictícias, verifica os modelos do catálogo e executa o build de produção na porta 3400.
+
+Os PDFs aprovados ficam em `db/document-templates/` e entram no catálogo por migration. Para acrescentar ou substituir um modelo, revise o PDF em branco e crie uma nova migration.
 
 ## Neon, Vercel e GitHub Actions
 

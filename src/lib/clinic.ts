@@ -1,5 +1,5 @@
 export const clinicAddress = {
-  street: "Avenida Othon Luiz Silveira",
+  street: "Avenida Othon Luiz Silveira, 260",
   room: "Sala 4 / Interfone 1",
   city: "Jardim Rosa de França, Guarulhos - SP",
 };

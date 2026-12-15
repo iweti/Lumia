@@ -5,13 +5,7 @@ import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
 import { clinicAddress, clinicInstagramUrl, clinicMapUrl } from "@/lib/clinic";
 import { treatments } from "@/lib/treatments";
 
-export function PublicFooter({
-  whatsapp,
-  showAdminLink = false,
-}: {
-  whatsapp: string | null;
-  showAdminLink?: boolean;
-}) {
+export function PublicFooter({ whatsapp }: { whatsapp: string | null }) {
   const phone = whatsapp?.split("/").at(-1);
   const brazilianPhone = phone?.match(/^55(\d{2})(\d{4,5})(\d{4})$/);
   const phoneLabel = brazilianPhone
@@ -23,9 +17,10 @@ export function PublicFooter({
       <div className="container footer-grid">
         <div className="footer-brand">
           <Brand />
-          {showAdminLink && (
-            <Link href="/admin/login">Área administrativa</Link>
-          )}
+          <p className="footer-professional">
+            <strong>Dra. Gabriele Baraldi</strong>
+            <span>Cirurgiã-dentista · CRO-SP 183133</span>
+          </p>
         </div>
         <nav aria-labelledby="footer-treatments">
           <h2 id="footer-treatments">Tratamentos</h2>
@@ -71,6 +66,10 @@ export function PublicFooter({
             </li>
           </ul>
         </section>
+        <nav className="footer-legal" aria-label="Políticas do site">
+          <Link href="/privacidade">Política de Privacidade</Link>
+          <Link href="/termos-de-uso">Termos de Uso</Link>
+        </nav>
       </div>
     </footer>
   );

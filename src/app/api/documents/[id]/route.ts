@@ -13,7 +13,7 @@ export async function GET(
     const document = validDocumentId(id) ? await getDocument(id) : null;
     if (!document) return failure(404, "missing");
 
-    const filename = encodeURIComponent(document.name).replace(
+    const filename = encodeURIComponent(document.name + ".pdf").replace(
       /['()*]/g,
       (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase(),
     );
@@ -23,7 +23,7 @@ export async function GET(
         "Content-Disposition": "inline; filename*=UTF-8''" + filename,
         "Content-Length": String(document.content.length),
         "Content-Security-Policy": "frame-ancestors 'self'",
-        "Content-Type": document.content_type,
+        "Content-Type": "application/pdf",
         "Cross-Origin-Resource-Policy": "same-origin",
         "X-Content-Type-Options": "nosniff",
       },

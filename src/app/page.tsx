@@ -1,6 +1,5 @@
 import Image from "next/image";
 import {
-  ArrowDown,
   ArrowUpRight,
   Heart,
   MapPin,
@@ -9,6 +8,7 @@ import {
 } from "lucide-react";
 import { PageTransition } from "@/components/page-transition";
 import { ClinicGallery } from "@/components/clinic-gallery";
+import { HeroScrollLink } from "@/components/hero-scroll-link";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
@@ -68,15 +68,13 @@ export default function Home() {
                   <figcaption>Imagem ilustrativa</figcaption>
                 </figure>
               </div>
-              <div className="hero-scroll" aria-hidden="true">
-                <span>Conheça nossos tratamentos</span>
-                <ArrowDown className="hero-scroll-arrow" size={30} />
-              </div>
+              <HeroScrollLink />
             </section>
 
             <section
               id="tratamentos"
               className="services"
+              tabIndex={-1}
               aria-labelledby="services-title"
             >
               <div className="container">
@@ -114,7 +112,9 @@ export default function Home() {
               aria-labelledby="space-title"
             >
               <div className="container">
-                <h2 id="space-title">Conheça nosso espaço</h2>
+                <h2 id="space-title" data-reveal="rise">
+                  Conheça nosso espaço
+                </h2>
                 <ClinicGallery
                   photos={[
                     {
@@ -243,7 +243,6 @@ export default function Home() {
                   </div>
                   <iframe
                     className="location-map"
-                    data-reveal="from-right"
                     title="Mapa do Google Maps — Lumia Odontologia"
                     src={clinicMapEmbedUrl}
                     loading="lazy"

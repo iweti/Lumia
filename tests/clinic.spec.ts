@@ -63,9 +63,16 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     "animation-name",
     "reveal-rise",
   );
-  const scrollCue = page.locator(".hero-scroll");
+  const scrollCue = page.getByRole("link", { name: "Conheça nossos tratamentos" });
   await expect(scrollCue).toHaveText("Conheça nossos tratamentos");
-  await expect(scrollCue).not.toHaveAttribute("href");
+  await expect(scrollCue).toHaveAttribute("href", "#tratamentos");
+  const [heroPhoto, heroCue] = await Promise.all([
+    page.locator(".hero-photo").boundingBox(),
+    scrollCue.boundingBox(),
+  ]);
+  expect(heroPhoto).not.toBeNull();
+  expect(heroCue).not.toBeNull();
+  expect(heroCue!.y).toBeGreaterThan(heroPhoto!.y + heroPhoto!.height);
   await expect(scrollCue).toHaveCSS("font-size", "16.8px");
   await expect(scrollCue.locator(".hero-scroll-arrow")).toHaveCSS(
     "height",
@@ -214,6 +221,15 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
     await expect(
       serviceCards.getByRole("heading", { name: treatment, exact: true }),
     ).toBeVisible();
+    const photo = serviceCards.locator(".service-art img");
+    const treatmentPath = await serviceCards
+      .getByRole("link", { name: "Ver tratamento" })
+      .getAttribute("href");
+    const photoUrl = new URL((await photo.getAttribute("src"))!, origin);
+    expect(photoUrl.searchParams.get("url")).toBe(treatmentPath + ".webp");
+    await expect
+      .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
+      .toBeGreaterThan(0);
   }
   await page.mouse.move(0, 0);
   await carousel.getByRole("button", { name: "Tratamento anterior" }).click();
@@ -366,9 +382,11 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   ).toBeVisible();
   await expect(location.locator("iframe")).toHaveAttribute(
     "src",
-    /maps\.google\.com\/maps\?q=/,
+    /maps\.google\.com\/maps\?q=Avenida%20Othon%20Luiz%20Silveira%2C%20260%2C/,
   );
-  await expect(location.getByText("Avenida Othon Luiz Silveira")).toBeVisible();
+  await expect(
+    location.getByText("Avenida Othon Luiz Silveira, 260", { exact: true }),
+  ).toBeVisible();
   await expect(location.getByText("Sala 4 / Interfone 1")).toBeVisible();
   await expect(
     location.getByText("Jardim Rosa de França, Guarulhos - SP"),
@@ -576,7 +594,7 @@ test("create, reschedule and cancel from the agenda", async ({ page }) => {
   ).toHaveAttribute("aria-expanded", "true");
 });
 
-test("documents can be added, previewed and removed by an administrator", async ({
+test("approved documents can be found, previewed and favorited without uploads", async ({
   page,
   request,
 }) => {
@@ -584,55 +602,51 @@ test("documents can be added, previewed and removed by an administrator", async 
   await expect(page).toHaveURL(origin + "/admin/login");
   await signIn(page);
   await page.getByRole("link", { name: "Documentos" }).click();
+  await expect(page.getByRole("heading", { name: "Modelos aprovados" })).toBeVisible();
+  await expect(page.locator('input[type="file"]')).toHaveCount(0);
+  await expect(page.locator(".document-list-item")).toHaveCount(17);
+  await expect(page.getByRole("link", { name: "Papel timbrado Lumia", exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Termos, autorizações e contratos" }),
+  ).toBeVisible();
 
-  const contents = await readFile("public/instagram-lumia.png");
-  const name = "Formulário de teste.png";
-  await page.getByLabel("Arquivo", { exact: true }).setInputFiles({
-    name,
-    mimeType: "image/png",
-    buffer: contents,
+  const name = "Declaração de comparecimento";
+  const pdf = await readFile("db/document-templates/05-declaracao-de-comparecimento.pdf");
+  const rejectedUpload = await page.request.post("/api/documents", {
+    headers: { origin },
+    multipart: { blankTemplate: "1", file: { name: "outro-modelo.pdf", mimeType: "application/pdf", buffer: pdf } },
   });
-  await page.getByRole("button", { name: "Adicionar arquivo" }).click();
-  await expect(page.getByRole("status")).toHaveText("Arquivo adicionado.");
-  const preview = page.getByRole("img", { name: "Prévia de " + name });
-  await expect
-    .poll(() =>
-      preview.evaluate((image: HTMLImageElement) => image.naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  expect(rejectedUpload.status()).toBe(415);
 
+  await page.getByLabel("Buscar por nome").fill("declaracao");
+  await page.getByLabel("Filtrar por categoria").selectOption("receitas-atestados");
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(page.locator(".document-list-item")).toHaveCount(1);
+  await page.getByRole("link", { name, exact: true }).click();
+  await expect(page.getByTitle("Prévia de " + name)).toBeVisible();
+  await expect(page.getByRole("link", { name: "Baixar para preencher" }))
+    .toHaveAttribute("download", name + ".pdf");
   const print = page.getByRole("link", { name: "Abrir para imprimir" });
   const filePath = (await print.getAttribute("href"))!;
   await expect(print).toHaveAttribute("target", "_blank");
   const file = await page.request.get(filePath);
-  expect(file.headers()["content-type"]).toBe("image/png");
+  expect(file.headers()["content-type"]).toBe("application/pdf");
   expect(file.headers()["content-disposition"]).toMatch(/^inline;/);
-  expect(await file.body()).toEqual(contents);
+  expect(await file.body()).toEqual(pdf);
   expect((await request.get(filePath)).status()).toBe(401);
 
-  await page.getByText("Remover arquivo", { exact: true }).click();
-  await page.getByRole("button", { name: "Confirmar remoção" }).click();
-  await expect(page.getByRole("status")).toHaveText("Arquivo removido.");
-  expect((await page.request.get(filePath)).status()).toBe(404);
-
-  const sample = await page.context().newPage();
-  await sample.setContent("<p>Documento de teste</p>");
-  const pdf = await sample.pdf();
-  await sample.close();
-  await page.getByLabel("Arquivo", { exact: true }).setInputFiles({
-    name: "Modelo.pdf",
-    mimeType: "application/pdf",
-    buffer: pdf,
-  });
-  await page.getByRole("button", { name: "Adicionar arquivo" }).click();
-  const pdfPreview = page.getByTitle("Prévia de Modelo.pdf");
-  await expect(pdfPreview).toBeVisible();
-  const pdfPath = (await pdfPreview.getAttribute("src"))!;
-  const pdfResponse = await page.request.get(pdfPath);
-  expect(pdfResponse.headers()["content-type"]).toBe("application/pdf");
-  expect(await pdfResponse.body()).toEqual(pdf);
+  const favorite = page.getByRole("button", { name: "Favorito: " + name });
+  await expect(favorite).toHaveAttribute("aria-pressed", "false");
+  await favorite.click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Favoritos", exact: true })).toBeVisible();
+  await page.getByLabel("Somente favoritos").check();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
+  await expect(favorite).toHaveAttribute("aria-pressed", "true");
+  await favorite.click();
+  await expect(favorite).toHaveCount(0);
+  await expect(page.getByText("Nenhum modelo corresponde aos filtros.")).toBeVisible();
 });
-
 test("concurrent overlaps are rejected and cancellation releases the interval", async ({
   page,
 }) => {

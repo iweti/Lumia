@@ -19,6 +19,7 @@ import {
   clinicInstagramUrl,
   clinicMapEmbedUrl,
   clinicMapUrl,
+  dentistProfile,
 } from "@/lib/clinic";
 
 export const dynamic = "force-dynamic";
@@ -72,6 +73,37 @@ export default function Home() {
             </section>
 
             <section
+              id="sobre-a-doutora"
+              className="dentist-profile"
+              aria-labelledby="dentist-name"
+            >
+              <div className="container dentist-profile-layout">
+                <div className="dentist-profile-copy">
+                  <p className="dentist-intro">Sobre a doutora</p>
+                  <h2 id="dentist-name">{dentistProfile.name}</h2>
+                  <p className="dentist-credentials">
+                    {dentistProfile.credentials}
+                  </p>
+                  {dentistProfile.biography && (
+                    <p className="dentist-biography">
+                      {dentistProfile.biography}
+                    </p>
+                  )}
+                </div>
+                <div className="dentist-portrait">
+                  {dentistProfile.portraitSrc && (
+                    <Image
+                      src={dentistProfile.portraitSrc}
+                      alt={`Retrato da ${dentistProfile.name}`}
+                      fill
+                      sizes="(max-width: 680px) 85vw, (max-width: 1100px) 44vw, 480px"
+                    />
+                  )}
+                </div>
+              </div>
+            </section>
+
+            <section
               id="tratamentos"
               className="services"
               tabIndex={-1}
@@ -81,7 +113,7 @@ export default function Home() {
                 <div className="service-showcase">
                   <div className="service-intro" data-reveal="blur-up">
                     <h2 id="services-title" className="service-section-title">
-                      Soluções completas para sua saúde e beleza.
+                      Soluções completas para sua saúde&nbsp;e&nbsp;beleza.
                     </h2>
                     <p>
                       Conheça as áreas de cuidado da Lumia. Cada tratamento é

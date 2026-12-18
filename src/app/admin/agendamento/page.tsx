@@ -19,7 +19,7 @@ export default async function NewAppointmentPage({
     typeof erro === "string" ? appointmentErrors.get(erro) : undefined;
 
   return (
-    <AdminFrame>
+    <AdminFrame section="agendamento">
       <AdminTitle icon={<CalendarPlus size={25} />}>
         <h1>Realizar agendamento</h1>
         <p>Horário de Brasília</p>
@@ -39,7 +39,7 @@ export default async function NewAppointmentPage({
             <CalendarDays size={25} />
           </span>
           <h2>Confira os horários ocupados</h2>
-          <Link className="text-link" href="/admin/agenda">
+          <Link className="text-link" href={"/admin/agenda?dia=" + day}>
             Visualizar agenda <ArrowRight size={17} aria-hidden="true" />
           </Link>
         </aside>

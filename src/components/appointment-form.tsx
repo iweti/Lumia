@@ -8,7 +8,11 @@ export function AppointmentForm({
   entry?: Appointment;
 }) {
   return (
-    <form action="/api/appointments" method="post" className="fields">
+    <form
+      action="/api/appointments"
+      method="post"
+      className="fields appointment-fields"
+    >
       <input type="hidden" name="operation" value={entry ? "edit" : "create"} />
       <input type="hidden" name="returnDay" value={day} />
       {entry && <input type="hidden" name="id" value={entry.id} />}
@@ -18,7 +22,7 @@ export function AppointmentForm({
           name="name"
           maxLength={120}
           required
-          defaultValue={entry?.name}
+          defaultValue={entry?.name ?? ""}
         />
       </label>
       <label>

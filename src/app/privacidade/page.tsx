@@ -85,10 +85,10 @@ export default function PrivacyPage() {
       title: "Guarda e histórico",
       content: (
         <p>
-          A clínica conserva os dados pelo tempo necessário ao atendimento e à
-          organização da agenda. O prazo pode ser maior quando houver obrigação
-          legal ou necessidade de exercer direitos. Agendamentos cancelados
-          podem continuar no histórico da clínica.
+          Os agendamentos são excluídos automaticamente 30 dias após a data
+          marcada, inclusive quando a consulta foi realizada. Ao cancelar uma
+          consulta, o agendamento é excluído da agenda, incluindo o nome e o
+          telefone.
         </p>
       ),
     },

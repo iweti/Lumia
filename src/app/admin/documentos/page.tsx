@@ -56,7 +56,7 @@ export default async function DocumentsPage({
     "/api/documents" + (updateContext.size ? "?" + updateContext : "");
 
   return (
-    <AdminFrame>
+    <AdminFrame section="documentos">
       <AdminTitle icon={<Files size={25} />}>
         <h1>Modelos de documentos</h1>
       </AdminTitle>

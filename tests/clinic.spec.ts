@@ -91,14 +91,29 @@ test("public portfolio, mobile navigation and WhatsApp", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Fechar menu" }),
   ).toHaveAttribute("aria-expanded", "true");
-  await expect(
-    page
-      .getByRole("navigation", { name: "Navegação principal" })
-      .getByRole("link", { name: "Tratamentos" }),
-  ).toBeVisible();
   const menuNavigation = page.getByRole("navigation", {
     name: "Navegação principal",
   });
+  const treatmentsToggle = menuNavigation.getByRole("button", {
+    name: "Tratamentos",
+  });
+  await expect(treatmentsToggle).toHaveAttribute("aria-expanded", "false");
+  await treatmentsToggle.click();
+  await expect(treatmentsToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(
+    page.locator("#public-treatment-links").getByRole("link"),
+  ).toHaveCount(6);
+  const dentalLink = menuNavigation.getByRole("link", {
+    name: "Estética Dental",
+  });
+  await expect(dentalLink).toHaveAttribute(
+    "href",
+    "/tratamentos/estetica-dental",
+  );
+  await dentalLink.focus();
+  await page.keyboard.press("Escape");
+  await expect(treatmentsToggle).toBeFocused();
+  await expect(treatmentsToggle).toHaveAttribute("aria-expanded", "false");
   await expect(
     menuNavigation.getByRole("heading", { name: "Redes sociais" }),
   ).toBeVisible();
@@ -573,6 +588,11 @@ test("create, reschedule and cancel from the agenda", async ({ page }) => {
   });
   await expect(selectedDay).toHaveAttribute("aria-expanded", "true");
   await expect(entry.getByText("11999990000")).toBeVisible();
+  await entry.getByRole("button", { name: "Marcar como realizada" }).click();
+  await expect(entry.getByText("Realizada", { exact: true })).toBeVisible();
+  await page.reload();
+  await entry.getByRole("button", { name: "Desfazer conclusão" }).click();
+  await expect(entry.getByText("Agendado", { exact: true })).toBeVisible();
   await selectedDay.click();
   await expect(entry).toHaveCount(0);
   await page.getByRole("link", { name: "Próximo mês" }).click();
@@ -588,7 +608,16 @@ test("create, reschedule and cancel from the agenda", async ({ page }) => {
   await expect(entry.getByText("10:00 – 10:30")).toBeVisible();
   await entry.getByText("Editar ou cancelar").click();
   await entry.getByRole("button", { name: "Cancelar agendamento" }).click();
-  await expect(entry.getByText("Cancelado", { exact: true })).toBeVisible();
+  const confirmation = page.getByRole("dialog", { name: "Tem certeza de que deseja cancelar?" });
+  await expect(confirmation).toContainText("O agendamento será excluído");
+  await confirmation.getByRole("button", { name: "Não", exact: true }).click();
+  await expect(confirmation).toBeHidden();
+  await expect(entry.getByText("10:00 – 10:30")).toBeVisible();
+  await entry.getByRole("button", { name: "Cancelar agendamento" }).click();
+  await confirmation.getByRole("button", { name: "Sim", exact: true }).click();
+  await expect(page.getByText("Nenhum agendamento para este dia.")).toBeVisible();
+  await expect(entry).toHaveCount(0);
+  await expect(page.getByText("11999990000", { exact: true })).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: /12 de junho de 2084, 0 agendamentos$/ }),
   ).toHaveAttribute("aria-expanded", "true");

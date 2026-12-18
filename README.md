@@ -28,13 +28,19 @@ O comando não substitui o hash de uma conta já existente. O login limita tenta
 
 ### Agenda e testes
 
-A agenda usa o horário de São Paulo. Cada consulta tem nome, telefone opcional e um intervalo com início e fim no mesmo dia. Consultas consecutivas são permitidas. Consultas canceladas ficam no histórico do dia e liberam o intervalo. Use dados fictícios em máquinas de desenvolvimento e ambientes de preview.
+A agenda usa o horário de São Paulo. Cada consulta tem nome, telefone opcional e um intervalo com início e fim no mesmo dia. Consultas consecutivas são permitidas. O cancelamento exclui o agendamento do banco e libera o intervalo. Use dados fictícios em máquinas de desenvolvimento e ambientes de preview.
 
 Para verificar o código, rode `npm run lint`, `npm run typecheck` e `npm run build`. Para os testes de navegador, prepare um banco de teste recém-migrado, provisione o administrador de teste e exporte `TEST_ADMIN_EMAIL` e `TEST_ADMIN_PASSWORD`. Defina `CLINIC_WHATSAPP=5511999990000` ao rodar `npm run build` para que as páginas estáticas usem o número de teste. Rode `npx playwright install chromium` e `npm run test:e2e`. Para um Chromium local compatível, use `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`. A suíte grava consultas fictícias, verifica os modelos do catálogo e executa o build de produção na porta 3400.
 
 Os PDFs aprovados ficam em `db/document-templates/` e entram no catálogo por migration. Para acrescentar ou substituir um modelo, revise o PDF em branco e crie uma nova migration.
 
 ## Neon, Vercel e GitHub Actions
+
+A limpeza diária dos agendamentos usa o Vercel Cron em produção. Configure
+`CRON_SECRET` com um segredo aleatório exclusivo antes do deploy. A tarefa roda
+diariamente a partir de 03h UTC e exclui registros que completaram 30 dias
+desde a data marcada, pelo calendário de São Paulo. A migração 011 também
+remove os agendamentos antigos ao ser aplicada.
 
 Crie um projeto Neon dedicado ao Dentista com as branches `production` e `dev`, e um projeto Next.js dedicado na Vercel. A publicação usa GitHub Actions. Os deploys automáticos da integração Git da Vercel ficam desabilitados em `vercel.json`, para as migrations rodarem antes da publicação.
 

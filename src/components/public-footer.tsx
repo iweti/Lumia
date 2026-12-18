@@ -2,7 +2,12 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { Brand } from "@/components/brand";
 import { InstagramIcon, WhatsAppIcon } from "@/components/social-icons";
-import { clinicAddress, clinicInstagramUrl, clinicMapUrl } from "@/lib/clinic";
+import {
+  clinicAddress,
+  clinicInstagramUrl,
+  clinicMapUrl,
+  dentistProfile,
+} from "@/lib/clinic";
 import { treatments } from "@/lib/treatments";
 
 export function PublicFooter({ whatsapp }: { whatsapp: string | null }) {
@@ -18,8 +23,8 @@ export function PublicFooter({ whatsapp }: { whatsapp: string | null }) {
         <div className="footer-brand">
           <Brand />
           <p className="footer-professional">
-            <strong>Dra. Gabriele Baraldi</strong>
-            <span>Cirurgiã-dentista · CRO-SP 183133</span>
+            <strong>{dentistProfile.name}</strong>
+            <span>{dentistProfile.credentials}</span>
           </p>
         </div>
         <nav aria-labelledby="footer-treatments">

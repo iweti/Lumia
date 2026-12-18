@@ -35,9 +35,6 @@ body {
     system-ui,
     sans-serif;
 }
-h1,
-h2,
-h3,
 strong,
 button,
 .button,
@@ -55,6 +52,7 @@ figure {
 h1,
 h2,
 h3 {
+  font-family: Georgia, serif;
   line-height: 1.16;
   letter-spacing: -0.04em;
 }
@@ -245,6 +243,9 @@ summary:focus-visible {
   right: max(16px, calc((100% - 1240px) / 2));
   display: grid;
   min-width: 190px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - var(--public-header-height) - 12px);
+  overflow-y: auto;
   gap: 0.25rem;
   padding: 0.65rem;
   border: 1px solid var(--rose);
@@ -275,6 +276,69 @@ summary:focus-visible {
 .public-nav a {
   padding: 0.65rem 0.75rem;
   border-radius: 2px;
+}
+.public-nav-treatments-toggle {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 0.65rem 0.75rem;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.public-nav-treatments-toggle:is(:hover, [aria-expanded="true"]) {
+  background: #d9a09a1a;
+  color: var(--rose);
+}
+.public-nav-treatments-toggle svg {
+  flex: none;
+  color: var(--rose);
+}
+.public-nav-treatments-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.public-nav-treatment-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.public-nav-treatment-panel[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.public-nav-treatment-panel ul {
+  min-height: 0;
+  margin: 0 0.4rem 0 0.75rem;
+  padding: 0;
+  overflow: hidden;
+  border-inline-start: 1px solid #d9a09a66;
+  list-style: none;
+}
+.public-nav-treatment-panel a {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  padding-block: 0.4rem;
+}
+.public-nav-treatment-panel a:focus-visible {
+  outline-offset: -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-nav-treatment-panel {
+    transition:
+      grid-template-rows 260ms cubic-bezier(0.2, 0.75, 0.3, 1),
+      opacity 200ms ease;
+  }
+  .public-nav-treatments-toggle svg {
+    transition: transform 260ms ease;
+  }
 }
 .public-nav .public-nav-social {
   margin-top: 0.45rem;
@@ -543,6 +607,55 @@ summary:focus-visible {
 .button.danger:hover {
   background: #edd2ce;
 }
+.dentist-profile {
+  scroll-margin-top: var(--public-header-height);
+  background: radial-gradient(ellipse at 78% 95%, #efdbd3, transparent 56%), var(--paper);
+}
+.dentist-profile-layout {
+  display: grid;
+  min-height: clamp(34rem, 74svh, 48rem);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 5vw, 5rem);
+}
+.dentist-profile-copy {
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+.dentist-intro {
+  margin-bottom: .65rem;
+  font: 600 .78rem/1.3 "Montserrat", sans-serif;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #79564f;
+}
+.dentist-profile h2 {
+  font-size: clamp(2.65rem, 5.3vw, 4.9rem);
+  font-weight: 400;
+}
+.dentist-credentials { margin-top: .75rem; color: var(--muted); }
+.dentist-biography {
+  max-width: 51ch;
+  margin-top: clamp(1.5rem, 3vw, 2.25rem);
+  font-size: clamp(1rem, 1.3vw, 1.15rem);
+  line-height: 1.75;
+  white-space: pre-line;
+}
+.dentist-portrait {
+  position: relative;
+  width: min(100%, 480px);
+  justify-self: center;
+  align-self: end;
+}
+.dentist-portrait:has(img) { aspect-ratio: 4 / 5; }
+.dentist-portrait img { object-fit: contain; object-position: center bottom; }
+@media (max-width: 680px) {
+  .dentist-profile-layout {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: auto;
+    gap: 0;
+  }
+  .dentist-portrait { width: min(85%, 320px); }
+}
 .services {
   position: relative;
   isolation: isolate;
@@ -587,11 +700,12 @@ summary:focus-visible {
 .service-section-title {
   margin-bottom: 0;
   color: var(--ink);
-  font:
-    400 clamp(2rem, 3.7vw, 3.1rem)/1.15 Georgia,
-    serif;
+  font-size: clamp(2rem, 3.7vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.15;
   letter-spacing: -0.035em;
   text-align: center;
+  text-wrap: balance;
 }
 .service-showcase {
   display: grid;
@@ -816,9 +930,9 @@ summary:focus-visible {
   max-width: 52ch;
 }
 .treatment-detail h1 {
-  font:
-    400 clamp(2.5rem, 5vw, 4.5rem)/1.08 Georgia,
-    serif;
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 400;
+  line-height: 1.08;
   letter-spacing: -0.045em;
 }
 .treatment-description {
@@ -1613,40 +1727,59 @@ summary:focus-visible {
   color: #633d36;
   border-color: #d8b2a9;
 }
-.admin-shell {
+.admin-menu-shell {
   --admin-header-height: 90px;
   min-height: 100svh;
   background:
     radial-gradient(ellipse 50rem 28rem at 50% 3rem, #f4ded8, transparent),
     var(--paper);
 }
-.admin-content {
-  padding-block: clamp(1.6rem, 4vw, 3rem) 4rem;
+.admin-shell {
+  --paper: #f8f6f2;
+  --white: #fffefd;
+  --line: #e2dbd3;
+  --copper: #805247;
+  min-height: 100svh;
+  background: var(--paper);
 }
-.admin-back {
-  min-height: 2.5rem;
-  margin-bottom: 1.15rem;
-  padding-inline: 0.8rem;
-  border: 1px solid var(--line);
-  border-radius: 2rem;
-  background: var(--white);
+.admin-header {
+  color: #fcf6f3;
+}
+.admin-navigation {
+  display: flex;
+  gap: .35rem;
+}
+.admin-navigation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 42px;
+  padding: .5rem .85rem;
+  border-radius: .6rem;
+  color: #f1e2db;
+  font-size: .86rem;
+}
+.admin-navigation a:hover, .admin-navigation a[aria-current="page"] {
+  background: #57403c;
+  color: white;
+}
+.admin-content {
+  padding-block: clamp(1.65rem, 4vw, 3.75rem) 4rem;
 }
 .admin-title {
   display: flex;
   align-items: center;
-  gap: clamp(0.75rem, 2vw, 1.2rem);
-  margin-bottom: 1.45rem;
-  padding: clamp(0.95rem, 3vw, 1.65rem);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: linear-gradient(115deg, var(--white) 35%, #f4ddd7);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
 }
 .admin-title h1 {
-  font-size: clamp(1.55rem, 4vw, 2.85rem);
+  font-weight: 400;
+  font-size: clamp(2rem, 4vw, 3.5rem);
 }
 .admin-title p {
-  margin-top: 0.35rem;
-  font-size: 0.94rem;
+  margin-top: .35rem;
+  font-size: .94rem;
 }
 .admin-home {
   display: grid;
@@ -1775,20 +1908,67 @@ summary:focus-visible {
   grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
   align-items: start;
   gap: 1.15rem;
-  max-width: 60rem;
+  max-width: 72rem;
 }
 .appointment-calendar {
-  padding-block: 1.75rem;
-  background:
-    radial-gradient(ellipse at 100% 0%, #eecec5, transparent 78%), var(--white);
+  overflow: hidden;
+  color: #fffaf6;
+  background: #453330;
+}
+.appointment-calendar::before {
+  display: block;
+  height: clamp(8rem, 16vw, 13rem);
+  margin: -1.4rem -1.4rem 1.4rem;
+  background: url("/consultorio.webp") center 54% / cover;
+  content: "";
+}
+@media (min-width: 640px) {
+  .appointment-layout .appointment-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 1rem;
+    align-items: end;
+  }
+  .appointment-layout .appointment-fields > .button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
 .appointment-calendar h2 {
   margin-block: 1rem 0.65rem;
 }
 .appointment-calendar .text-link {
-  color: #633d36;
+  color: #f8d9c9;
   font-weight: 700;
 }
+.agenda-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(19rem, 1fr);
+  align-items: start;
+  gap: clamp(1rem, 2vw, 2rem);
+}
+.agenda-workspace .calendar-details {
+  margin: 0;
+  border-top: 4px solid #936654;
+}
+.agenda-day-prompt p { color: var(--muted); }
+.agenda-day-prompt svg { margin-bottom: 1rem; color: var(--copper); }
+.calendar-details-heading > div { flex-basis: 100%; }
+.agenda-workspace .calendar-count-label { display: none; }
+.agenda-workspace .calendar-count {
+  padding: .1rem .42rem;
+  border-radius: 1rem;
+  background: #f3e0d8;
+}
+.agenda-workspace .calendar-day[aria-expanded="true"] {
+  background: #543a35;
+  color: white;
+}
+.agenda-workspace .calendar-day {
+  min-height: clamp(3.1rem, 6vw, 4.8rem);
+}
+.entry .tag[data-completed] { background: #e1eee3; color: #32533b; }
+.entry-row { margin-bottom: .85rem; }
+.admin-shell .fields input { min-width: 0; max-width: 100%; }
 .calendar-heading,
 .calendar-details-heading,
 .document-actions {
@@ -1887,12 +2067,7 @@ summary:focus-visible {
   font-size: 0.8rem;
 }
 .calendar-legend::before {
-  width: 0.75rem;
-  height: 0.75rem;
-  border: 1px solid #dcb3a9;
-  border-radius: 3px;
-  background: #faebe6;
-  content: "";
+  display: none;
 }
 .calendar-details {
   margin-top: 1rem;
@@ -2093,10 +2268,6 @@ summary:focus-visible {
     600 0.72rem/1.4 "Montserrat",
     sans-serif;
 }
-.tag.cancelled {
-  background: #eee5e2;
-  color: #72564e;
-}
 .entry-actions {
   margin-top: 0.7rem;
 }
@@ -2108,6 +2279,28 @@ summary:focus-visible {
 }
 .entry-actions form {
   margin-top: 0.8rem;
+}
+.cancel-appointment {
+  margin-top: 0.8rem;
+}
+.cancel-dialog {
+  width: min(26rem, calc(100% - 2rem));
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.cancel-dialog h2 {
+  margin-top: 0;
+}
+.cancel-dialog::backdrop {
+  background: rgb(18 15 15 / 55%);
+}
+.cancel-dialog form {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
 }
 .field-pair {
   display: grid;
@@ -2138,6 +2331,20 @@ summary:focus-visible {
   }
 }
 @media (max-width: 820px) {
+  .agenda-workspace { grid-template-columns: minmax(0, 1fr); }
+  .admin-header .header-row {
+    flex-wrap: wrap;
+    gap: .4rem;
+    padding-block: .8rem .4rem;
+  }
+  .admin-navigation {
+    order: 1;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    border-top: 1px solid #584743;
+    padding-top: .35rem;
+  }
+  .admin-navigation a { flex: 1; gap: .3rem; padding-inline: .2rem; font-size: .78rem; }
   .hero-grid,
   .appointment-layout,
   .documents-grid,
@@ -2267,10 +2474,15 @@ summary:focus-visible {
   }
 }
 @media (max-width: 530px) {
+  .admin-navigation a {
+    flex-direction: column;
+    gap: .1rem;
+    font-size: .74rem;
+  }
   :root {
     --public-header-height: 76px;
   }
-  .admin-shell {
+  .admin-menu-shell {
     --admin-header-height: 75px;
   }
   .hero-grid {

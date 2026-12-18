@@ -10,6 +10,7 @@ export const appointmentErrors = new Map([
     "Revise os dados. O horário de fim precisa ser posterior ao início.",
   ],
   ["overlap", "Esse horário já está ocupado. Escolha outro intervalo."],
+  ["expired", "Essa data já atingiu o prazo de exclusão de 30 dias."],
   ["missing", "O agendamento foi cancelado ou não está disponível."],
 ]);
 
@@ -34,17 +35,18 @@ export type Appointment = {
   phone: string | null;
   starts: string;
   ends: string;
-  cancelled: boolean;
+  completed: boolean;
 };
 
 export async function appointments(day: string) {
   const { rows } = await db().query<Appointment>(
-    `SELECT id, name, phone,
+    `SELECT id, name, phone, completed,
        to_char(starts_at AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS starts,
-       to_char(ends_at AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS ends,
-       cancelled_at IS NOT NULL AS cancelled
+       to_char(ends_at AT TIME ZONE 'America/Sao_Paulo', 'HH24:MI') AS ends
      FROM appointments
-     WHERE starts_at >= ($1::date::timestamp AT TIME ZONE 'America/Sao_Paulo')
+     WHERE cancelled_at IS NULL
+       AND starts_at >= agenda_retention_start()
+       AND starts_at >= ($1::date::timestamp AT TIME ZONE 'America/Sao_Paulo')
        AND starts_at < (($1::date + 1)::timestamp AT TIME ZONE 'America/Sao_Paulo')
      ORDER BY starts_at, id`,
     [day],
@@ -58,6 +60,7 @@ export async function appointmentCounts(month: string) {
             count(*)::integer AS count
        FROM appointments
       WHERE cancelled_at IS NULL
+        AND starts_at >= agenda_retention_start()
         AND starts_at >= ($1::date::timestamp AT TIME ZONE 'America/Sao_Paulo')
         AND starts_at < (($1::date + interval '1 month') AT TIME ZONE 'America/Sao_Paulo')
       GROUP BY 1`,
@@ -71,14 +74,29 @@ export async function saveAppointment(form: URLSearchParams, day: string) {
   const id = form.get("id") ?? "";
   if (
     operation !== "create" &&
-    !(uuid.test(id) && (operation === "edit" || operation === "cancel"))
+    !(
+      uuid.test(id) &&
+      ["edit", "cancel", "complete", "reopen"].includes(operation ?? "")
+    )
   ) {
     return { error: "invalid", status: 400 };
   }
   if (operation === "cancel") {
+    const result = await db().query("DELETE FROM appointments WHERE id = $1", [
+      id,
+    ]);
+    return result.rowCount ? { day } : { error: "missing", status: 404 };
+  }
+
+  if (Date.parse(today()) - Date.parse(day) >= 30 * 86_400_000) {
+    return { error: "expired", status: 400 };
+  }
+
+  if (operation === "complete" || operation === "reopen") {
     const result = await db().query(
-      "UPDATE appointments SET cancelled_at = now() WHERE id = $1 AND cancelled_at IS NULL",
-      [id],
+      `UPDATE appointments SET completed = $2
+       WHERE id = $1 AND cancelled_at IS NULL AND starts_at >= agenda_retention_start()`,
+      [id, operation === "complete"],
     );
     return result.rowCount ? { day } : { error: "missing", status: 404 };
   }
@@ -111,7 +129,10 @@ export async function saveAppointment(form: URLSearchParams, day: string) {
             values,
           )
         : await db().query(
-            `UPDATE appointments SET name = $1, phone = $2, starts_at = ${startSQL}, ends_at = ${endSQL} WHERE id = $5 AND cancelled_at IS NULL`,
+            `UPDATE appointments SET name = $1, phone = $2,
+               completed = completed AND starts_at = ${startSQL} AND ends_at = ${endSQL},
+               starts_at = ${startSQL}, ends_at = ${endSQL}
+             WHERE id = $5 AND cancelled_at IS NULL AND starts_at >= agenda_retention_start()`,
             [...values, id],
           );
     return result.rowCount ? { day } : { error: "missing", status: 404 };

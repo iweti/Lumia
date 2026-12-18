@@ -21,7 +21,7 @@ export default async function AdminPage() {
   if (!(await currentAdmin())) redirect("/admin/login");
 
   return (
-    <AdminFrame home>
+    <AdminFrame section="menu">
       <div className="admin-home-intro">
         <span className="admin-emblem">
           <Image src="/lumia.webp" alt="" width={52} height={52} />
